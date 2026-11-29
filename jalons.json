@@ -62,10 +62,10 @@
       "id": "auto-github",
       "texte": "N0 · sur GitHub, à jour (origin, 0 commit non poussé)",
       "pour": "github",
-      "preuve": "1 commit(s) non poussé(s)",
+      "preuve": "2 commit(s) non poussé(s)",
       "fait": true,
       "auto": true,
-      "fait_le": "2026-11-29T07:09:07.870Z"
+      "fait_le": "2026-11-29T09:00:45.442Z"
     },
     {
       "id": "auto-readme",
@@ -80,10 +80,10 @@
       "id": "auto-git",
       "texte": "N0 · dépôt git propre (rien en attente de commit)",
       "pour": "git",
-      "preuve": "18 fichier(s) non commité(s)",
+      "preuve": "3 fichier(s) non commité(s)",
       "fait": false,
       "auto": true,
-      "fait_le": "2026-11-29T06:12:14.713Z"
+      "fait_le": "2026-11-29T08:20:07.160Z"
     },
     {
       "id": "auto-licence",
@@ -117,9 +117,9 @@
       "texte": "N2 · lang, title, description, viewport, favicon, og:image sur chaque page",
       "pour": "meta",
       "preuve": "1/2 page(s) incomplète(s) — confidentialite.html : description",
-      "fait": false,
+      "fait": true,
       "auto": true,
-      "fait_le": "2026-11-29T05:10:34.129Z"
+      "fait_le": "2026-11-29T09:00:45.442Z"
     },
     {
       "id": "auto-page404",
@@ -143,10 +143,10 @@
       "id": "auto-lighthouse",
       "texte": "N2 · Lighthouse : perf ≥ 80, bonnes pratiques ≥ 90, SEO ≥ 90",
       "pour": "lighthouse",
-      "preuve": "mobile : perf 78, bonnes pratiques 100, SEO 100",
+      "preuve": "mobile : perf 73, bonnes pratiques 100, SEO 100",
       "fait": true,
       "auto": true,
-      "fait_le": "2026-11-29T06:12:14.713Z"
+      "fait_le": "2026-11-29T08:59:00.894Z"
     },
     {
       "id": "auto-a11y",
@@ -159,11 +159,10 @@
     }
   ],
   "etat": {
-    "date": "2026-11-29T07:16:42.292Z",
+    "date": "2026-11-29T09:00:45.442Z",
     "niveau": "N1",
     "prochain": "N2",
     "bloque": [
-      "meta",
       "mentions",
       "en-ligne"
     ],
@@ -171,7 +170,7 @@
     "criteres": {
       "git": {
         "ok": false,
-        "preuve": "18 fichier(s) non commité(s)",
+        "preuve": "3 fichier(s) non commité(s)",
         "niveau": "N0",
         "texte": "dépôt git propre (rien en attente de commit)",
         "type": "avert"
@@ -199,21 +198,21 @@
       },
       "liens": {
         "ok": true,
-        "preuve": "29 références",
+        "preuve": "27 références",
         "niveau": "N1",
         "texte": "tout ce qui est cité existe (tools/liens.mjs)",
         "type": "auto"
       },
       "console": {
         "ok": true,
-        "preuve": "1 page(s) sans erreur (dernier passage)",
+        "preuve": "2 page(s) sans erreur (dernier passage)",
         "niveau": "N1",
         "texte": "chaque page s'ouvre sans erreur JS ni ressource en erreur",
         "type": "auto"
       },
       "mobile": {
         "ok": true,
-        "preuve": "1 page(s) à 375 px (dernier passage)",
+        "preuve": "2 page(s) à 375 px (dernier passage)",
         "niveau": "N1",
         "texte": "aucune page plus large que 375 px",
         "type": "auto"
@@ -240,8 +239,8 @@
         "type": "auto"
       },
       "meta": {
-        "ok": false,
-        "preuve": "1/2 page(s) incomplète(s) — confidentialite.html : description",
+        "ok": true,
+        "preuve": "2 page(s) complètes",
         "niveau": "N2",
         "texte": "lang, title, description, viewport, favicon, og:image sur chaque page",
         "type": "auto"
@@ -269,14 +268,14 @@
       },
       "lighthouse": {
         "ok": true,
-        "preuve": "mobile : perf 84, bonnes pratiques 100, SEO 100 (dernier passage)",
+        "preuve": "mobile : perf 99, bonnes pratiques 100, SEO 100 (dernier passage)",
         "niveau": "N2",
         "texte": "Lighthouse : perf ≥ 80, bonnes pratiques ≥ 90, SEO ≥ 90",
         "type": "auto"
       },
       "a11y": {
         "ok": true,
-        "preuve": "1 page(s) à 375 px, 0 violation grave (dernier passage)",
+        "preuve": "2 page(s) à 375 px, 0 violation grave (dernier passage)",
         "niveau": "N2",
         "texte": "axe-core : 0 violation serious ou critical",
         "type": "auto"
@@ -352,15 +351,15 @@
         "type": "auto"
       },
       "perf-budget": {
-        "ok": false,
-        "preuve": "mobile : perf 84, accessibilité 100 (dernier passage)",
+        "ok": true,
+        "preuve": "mobile : perf 99, accessibilité 100 (dernier passage)",
         "niveau": "N3",
         "texte": "Lighthouse mobile : perf ≥ 90, accessibilité ≥ 95",
         "type": "auto"
       },
       "i18n": {
         "ok": true,
-        "preuve": "70 clés, fr = en",
+        "preuve": "75 clés, fr = en",
         "niveau": "N3",
         "texte": "textes visiteur en français et en anglais (mêmes clés)",
         "type": "auto"
