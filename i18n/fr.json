@@ -68,5 +68,10 @@
   "unpack.step4": "Couvrez d'un sachet transparent pendant une à deux semaines, à la lumière, sans soleil direct.",
   "footer.origin": "Archive Botanique · graines et boutures viennent de plantes cultivées, aucune plante n'est prélevée dans la nature.",
   "footer.prototype": "Prototype : le paiement et les e-mails ne sont pas encore branchés. Le panier et l'herbier sont gardés dans ce navigateur.",
-  "footer.privacy": "Confidentialité"
+  "footer.privacy": "Confidentialité",
+  "notfound.title": "Tiroir introuvable · Archive Botanique",
+  "notfound.description": "Cette page n'existe pas dans l'Archive Botanique.",
+  "notfound.heading": "Ce tiroir n'existe pas.",
+  "notfound.text": "Le spécimen cherché n'est rangé dans aucune armoire. Il a peut-être changé d'étagère.",
+  "notfound.back": "Retour au cabinet"
 }

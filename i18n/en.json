@@ -68,5 +68,10 @@
   "unpack.step4": "Cover it with a clear bag for one to two weeks, in the light, out of direct sun.",
   "footer.origin": "Archive Botanique · seeds and cuttings come from cultivated plants; no plant is taken from the wild.",
   "footer.prototype": "Prototype: payment and e-mails are not wired yet. The parcel and the herbarium are kept in this browser.",
-  "footer.privacy": "Privacy"
+  "footer.privacy": "Privacy",
+  "notfound.title": "Drawer not found · Archive Botanique",
+  "notfound.description": "This page does not exist in the Archive Botanique.",
+  "notfound.heading": "This drawer does not exist.",
+  "notfound.text": "The specimen you are looking for is not filed in any cabinet. It may have moved to another shelf.",
+  "notfound.back": "Back to the cabinet"
 }

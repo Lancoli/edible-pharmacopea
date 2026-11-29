@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tiroir introuvable · Archive Botanique</title>
-<meta name="description" content="Cette page n'existe pas dans l'Archive Botanique.">
+<title data-i18n="notfound.title">Tiroir introuvable · Archive Botanique</title>
+<meta name="description" content="Cette page n'existe pas dans l'Archive Botanique." data-i18n-attr="content:notfound.description">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/ArchiveBotanique/assets/favicon.svg" type="image/svg+xml">
 <style>
@@ -21,7 +21,7 @@
   .neons i:nth-child(1) { color: var(--vert); } .neons i:nth-child(2) { color: var(--ambre); }
   .neons i:nth-child(3) { color: var(--bleu); } .neons i:nth-child(4) { color: var(--prune); opacity: .35; box-shadow: none; }
   .etiquette { display: inline-block; padding: 4px 14px; background: var(--parchemin); color: #3a2a1a;
-    font-family: "Special Elite", "Courier New", monospace; letter-spacing: .1em; }
+    font-family: ui-monospace, "SF Mono", monospace; letter-spacing: .1em; }
   h1 { font-weight: 500; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.15; margin: 22px 0 12px; color: var(--parchemin); }
   p { color: var(--doux); margin: 0 0 28px; }
   a { display: inline-block; padding: 12px 22px; border: 1px solid var(--laiton); color: var(--laiton); text-decoration: none; }
@@ -32,9 +32,10 @@
 <main>
   <div class="neons" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <span class="etiquette">N°404</span>
-  <h1>Ce tiroir n'existe pas.</h1>
-  <p>Le spécimen cherché n'est rangé dans aucune armoire. Il a peut-être changé d'étagère.</p>
-  <a href="/ArchiveBotanique/">Retour au cabinet</a>
+  <h1 data-i18n="notfound.heading">Ce tiroir n'existe pas.</h1>
+  <p data-i18n="notfound.text">Le spécimen cherché n'est rangé dans aucune armoire. Il a peut-être changé d'étagère.</p>
+  <a href="/ArchiveBotanique/" data-i18n="notfound.back">Retour au cabinet</a>
 </main>
+<script src="/ArchiveBotanique/js/i18n.js"></script>
 </body>
 </html>
