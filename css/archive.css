@@ -13,7 +13,7 @@
   --parchemin: hsl(var(--hue), 40%, 85%);
   --parchemin-ombre: hsl(var(--hue), 35%, 70%);
   --encre: hsl(var(--hue), 25%, 15%);
-  --encre-pale: hsl(var(--hue), 20%, 36%);
+  --encre-pale: hsl(var(--hue), 20%, 32%);
   --texte: hsl(var(--hue), 35%, 82%);
   --texte-doux: hsl(var(--hue), 20%, 58%);
   --sceau: hsl(5, 60%, 35%);
@@ -67,9 +67,9 @@
   --ambre: hsl(var(--hue), 55%, 55%);
 
   /* Rarity colors (dark variants for stamps) */
-  --r1-sombre: hsl(80, 12%, 42%);
+  --r1-sombre: hsl(80, 12%, 33%);
   --r2-sombre: hsl(140, 45%, 28%);
-  --r3-sombre: hsl(45, 70%, 30%);
+  --r3-sombre: hsl(45, 70%, 25%);
   --r4-sombre: hsl(280, 55%, 38%);
   --r5-sombre: hsl(5, 55%, 40%);
   --alerte: hsl(5, 55%, 55%);
@@ -173,7 +173,7 @@
   /* Misc */
   --indigo-sombre: hsl(240, 20%, 14%);
   --fil: hsl(var(--hue), 28%, 68%);
-  --placeholder: hsl(var(--hue), 18%, 42%);
+  --placeholder: hsl(var(--hue), 18%, 52%);
   --separator-dashed: hsl(var(--hue), 25%, 18%);
 
   --f-titre: system-ui, -apple-system, "Segoe UI", "Roboto", "Helvetica Neue", sans-serif;
@@ -528,7 +528,7 @@ button { font: inherit; color: inherit; }
 }
 .recherche-res button:hover, .recherche-res button:focus-visible { background: var(--laiton-overlay-18); }
 .recherche-res .l { font-family: var(--f-latin); font-style: italic; font-size: var(--fs-base); }
-.recherche-res .s { font-family: var(--f-etiq); font-size: var(--fs-small); color: var(--encre-pale); }
+.recherche-res .s { font-family: var(--f-etiq); font-size: var(--fs-small); color: var(--texte-doux); }
 
 .armoire-intro { position: relative; z-index: 2; }
 .intro-in {
@@ -993,7 +993,7 @@ button { font: inherit; color: inherit; }
 .rarete .pips { display: inline-flex; gap: 2px; }
 .rarete .pips i { width: 7px; height: 7px; transform: rotate(45deg); background: currentColor; opacity: .22; }
 .rarete .pips i.on { opacity: 1; }
-.rarete.r1 { color: var(--r1-sombre); } .rarete.r2 { color: var(--vert-plante); } .rarete.r3 { color: var(--r3-sombre); } .rarete.r4 { color: var(--r4-sombre); } .rarete.r5 { color: var(--r5-sombre); }
+.rarete.r1 { color: var(--r1-sombre); } .rarete.r2 { color: var(--r2-sombre); } .rarete.r3 { color: var(--r3-sombre); } .rarete.r4 { color: var(--r4-sombre); } .rarete.r5 { color: var(--r5-sombre); }
 .sombre .rarete.r1 { color: var(--r1); } .sombre .rarete.r2 { color: var(--r2); } .sombre .rarete.r3 { color: var(--r3); } .sombre .rarete.r4 { color: var(--r4); } .sombre .rarete.r5 { color: var(--r5); }
 .marque-eclat {
   display: inline-block;
