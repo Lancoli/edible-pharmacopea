@@ -394,7 +394,7 @@
     mainBody += middle(midType, x0, x1, midTop, bg, r);
     if (mystery) {
       mainBody += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="${bg - top}" fill="#d8e4dc" opacity=".5"/>`;
-      mainBody += `<text x="30" y="118" text-anchor="middle" font-family="IM Fell English, Georgia, serif" font-size="30" fill="#2a3a30" opacity=".55">?</text>`;
+      mainBody += `<text x="30" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" fill="#2a3a30" opacity=".55">?</text>`;
     } else {
       mainBody += plant(p, { cx: 30, base: midTop + 6, haut: top + 8, l: x1 - x0, s: 1 }, ctx);
       // roots in sphagnum or water
@@ -409,7 +409,7 @@
     mainBody += `<rect x="${x1 - 5}" y="${top + 12}" width="1" height="120" rx=".5" fill="#fff" opacity=".18"/>`;
     // glued paper label
     if (!opts.sansEtiquette) {
-      mainBody += `<g transform="translate(30 ${midTop + 15})"><rect x="-11" y="-6" width="22" height="12" fill="#e8dcc0" opacity=".93"/><text y="2.6" text-anchor="middle" font-family="Special Elite, Courier New, monospace" font-size="6.2" fill="#3a2a1a">${mystery ? '· · ·' : 'N°' + String(p.n).padStart(2, '0')}</text></g>`;
+      mainBody += `<g transform="translate(30 ${midTop + 15})"><rect x="-11" y="-6" width="22" height="12" fill="#e8dcc0" opacity=".93"/><text y="2.6" text-anchor="middle" font-family="ui-monospace, monospace" font-size="6.2" fill="#3a2a1a">${mystery ? '· · ·' : 'N°' + String(p.n).padStart(2, '0')}</text></g>`;
     }
     // lip, cork stopper and wax
     const wax = mystery ? '#3a3a3a' : (p.eclat ? `url(#${id}i)` : WAX[p.rarete]);
@@ -419,7 +419,7 @@
     for (let i = 0; i < 12; i++) mainBody += `<circle cx="${f(16 + r() * 28)}" cy="${f(8 + r() * 21)}" r="${f(.4 + r() * .7)}" fill="#5a3a1a" opacity=".55"/>`;
     mainBody += `<path d="M13 3H47V11Q44 15 42 11.5T36 14T30 11T24 15.5T18 11.5T13 13Z" fill="${wax}"/>`;
     mainBody += `<path d="M15 4.5H45" stroke="#fff" stroke-width=".8" opacity=".25"/>`;
-    if (mystery) mainBody += `<text x="30" y="10" text-anchor="middle" font-family="IM Fell English, Georgia, serif" font-size="7" fill="#c9a35b">?</text>`;
+    if (mystery) mainBody += `<text x="30" y="10" text-anchor="middle" font-family="system-ui, sans-serif" font-size="7" fill="#c9a35b">?</text>`;
 
     if (opts.couche) {
       return `<svg viewBox="0 0 216 60" aria-hidden="true" focusable="false"><defs>${ctx.defs.join('')}</defs><g transform="translate(0 60) rotate(-90)">${mainBody}</g></svg>`;
@@ -454,7 +454,7 @@
     // brass and wood base
     o += `<rect x="28" y="212" width="144" height="10" rx="3" fill="url(#${id}l)"/>`;
     o += `<rect x="22" y="221" width="156" height="15" rx="2" fill="#3a2414"/><rect x="22" y="221" width="156" height="3" fill="#5a3a20"/>`;
-    o += `<rect x="78" y="225" width="44" height="8" rx="1" fill="url(#${id}l)"/><text x="100" y="231.4" text-anchor="middle" font-family="Special Elite, Courier New, monospace" font-size="5.6" fill="#2a1a0a">N°${String(p.n).padStart(2, '0')}</text>`;
+    o += `<rect x="78" y="225" width="44" height="8" rx="1" fill="url(#${id}l)"/><text x="100" y="231.4" text-anchor="middle" font-family="ui-monospace, monospace" font-size="5.6" fill="#2a1a0a">N°${String(p.n).padStart(2, '0')}</text>`;
     return `<svg viewBox="0 0 200 240" class="cloche-svg" aria-hidden="true" focusable="false"><defs>${ctx.defs.join('')}</defs>${o}</svg>`;
   }
 
