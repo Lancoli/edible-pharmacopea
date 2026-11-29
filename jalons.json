@@ -61,10 +61,10 @@
       "id": "auto-github",
       "texte": "N0 · sur GitHub, à jour (origin, 0 commit non poussé)",
       "pour": "github",
-      "preuve": "3 commit(s) non poussé(s)",
+      "preuve": "1 commit(s) non poussé(s)",
       "fait": true,
       "auto": true,
-      "fait_le": "2026-11-27T08:46:59.845Z"
+      "fait_le": "2026-11-29T05:16:01.223Z"
     },
     {
       "id": "auto-readme",
@@ -79,10 +79,10 @@
       "id": "auto-git",
       "texte": "N0 · dépôt git propre (rien en attente de commit)",
       "pour": "git",
-      "preuve": "6 fichier(s) non commité(s)",
+      "preuve": "5 fichier(s) non commité(s)",
       "fait": false,
       "auto": true,
-      "fait_le": "2026-11-28T13:59:48.013Z"
+      "fait_le": "2026-11-29T05:07:08.402Z"
     },
     {
       "id": "auto-licence",
@@ -110,30 +110,76 @@
       "fait": true,
       "auto": true,
       "fait_le": "2026-11-29T04:06:25.373Z"
+    },
+    {
+      "id": "auto-meta",
+      "texte": "N2 · lang, title, description, viewport, favicon, og:image sur chaque page",
+      "pour": "meta",
+      "preuve": "1/1 page(s) incomplète(s) — index.html : favicon",
+      "fait": true,
+      "auto": true,
+      "fait_le": "2026-11-29T05:10:34.129Z"
+    },
+    {
+      "id": "auto-page404",
+      "texte": "N2 · page d’erreur 404 soignée (404.html)",
+      "pour": "page404",
+      "preuve": "404.html absent",
+      "fait": true,
+      "auto": true,
+      "fait_le": "2026-11-29T05:10:34.129Z"
+    },
+    {
+      "id": "auto-donnees-structurees",
+      "texte": "N2 · données structurées schema.org (JSON-LD) sur l’accueil",
+      "pour": "donnees-structurees",
+      "preuve": "pas de JSON-LD dans index.html",
+      "fait": true,
+      "auto": true,
+      "fait_le": "2026-11-29T05:10:34.129Z"
+    },
+    {
+      "id": "auto-lighthouse",
+      "texte": "N2 · Lighthouse : perf ≥ 80, bonnes pratiques ≥ 90, SEO ≥ 90",
+      "pour": "lighthouse",
+      "preuve": "mobile : perf 78, bonnes pratiques 100, SEO 100",
+      "fait": false,
+      "auto": true
+    },
+    {
+      "id": "auto-a11y",
+      "texte": "N2 · axe-core : 0 violation serious ou critical",
+      "pour": "a11y",
+      "preuve": "1 violation(s), ex. index.html : label-content-name-mismatch ×10",
+      "fait": true,
+      "auto": true,
+      "fait_le": "2026-11-29T05:10:34.129Z"
     }
   ],
   "etat": {
-    "date": "2026-11-29T04:06:25.373Z",
-    "niveau": null,
-    "prochain": "N0",
+    "date": "2026-11-29T05:24:26.309Z",
+    "niveau": "N1",
+    "prochain": "N2",
     "bloque": [
-      "git"
+      "lighthouse",
+      "mentions",
+      "en-ligne"
     ],
     "humain": {},
     "criteres": {
       "git": {
         "ok": false,
-        "preuve": "6 fichier(s) non commité(s)",
+        "preuve": "5 fichier(s) non commité(s)",
         "niveau": "N0",
         "texte": "dépôt git propre (rien en attente de commit)",
-        "type": "auto"
+        "type": "avert"
       },
       "github": {
         "ok": true,
         "preuve": "Lancoli/edible-pharmacopea.git",
         "niveau": "N0",
         "texte": "sur GitHub, à jour (origin, 0 commit non poussé)",
-        "type": "auto"
+        "type": "avert"
       },
       "readme": {
         "ok": true,
@@ -151,7 +197,7 @@
       },
       "liens": {
         "ok": true,
-        "preuve": "15 références",
+        "preuve": "16 références",
         "niveau": "N1",
         "texte": "tout ce qui est cité existe (tools/liens.mjs)",
         "type": "auto"
@@ -192,8 +238,8 @@
         "type": "auto"
       },
       "meta": {
-        "ok": false,
-        "preuve": "1/1 page(s) incomplète(s) — index.html : favicon",
+        "ok": true,
+        "preuve": "1 page(s) complètes",
         "niveau": "N2",
         "texte": "lang, title, description, viewport, favicon, og:image sur chaque page",
         "type": "auto"
@@ -206,29 +252,29 @@
         "type": "auto"
       },
       "page404": {
-        "ok": false,
-        "preuve": "404.html absent",
+        "ok": true,
+        "preuve": "404.html",
         "niveau": "N2",
         "texte": "page d’erreur 404 soignée (404.html)",
         "type": "auto"
       },
       "donnees-structurees": {
-        "ok": false,
-        "preuve": "pas de JSON-LD dans index.html",
+        "ok": true,
+        "preuve": "JSON-LD dans index.html",
         "niveau": "N2",
         "texte": "données structurées schema.org (JSON-LD) sur l’accueil",
         "type": "auto"
       },
       "lighthouse": {
-        "ok": null,
-        "preuve": "outil pas encore installé",
+        "ok": false,
+        "preuve": "mobile : perf 78, bonnes pratiques 100, SEO 100",
         "niveau": "N2",
         "texte": "Lighthouse : perf ≥ 80, bonnes pratiques ≥ 90, SEO ≥ 90",
         "type": "auto"
       },
       "a11y": {
-        "ok": null,
-        "preuve": "outil pas encore installé",
+        "ok": true,
+        "preuve": "1 page(s) à 375 px, 0 violation grave",
         "niveau": "N2",
         "texte": "axe-core : 0 violation serious ou critical",
         "type": "auto"
