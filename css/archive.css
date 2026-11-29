@@ -1040,7 +1040,7 @@ button { font: inherit; color: inherit; }
 .section-tete p { color: var(--texte-doux); font-size: var(--fs-base); }
 
 /* ---------- On demand: the herbarium and the registry, outside the scroll (ticket #30) ---------- */
-.consulter { padding-block: 34px 10px; border-top: 1px solid var(--laiton-overlay-18); }
+.consulter { padding-block: 34px 10px; border-top: 1px solid var(--laiton-overlay-18); content-visibility: auto; contain-intrinsic-size: auto 600px; }
 .consulter-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .invite {
   display: grid;
@@ -1215,7 +1215,7 @@ dialog.vue .registre, dialog.vue .herbier { border-top: 0; padding-block: 30px 5
 .planche-secret .cases { grid-template-columns: repeat(auto-fill, minmax(96px, 120px)); }
 
 /* Shipping */
-.expedition { padding-block: 40px 70px; border-top: 1px solid var(--laiton-overlay-18); }
+.expedition { padding-block: 40px 70px; border-top: 1px solid var(--laiton-overlay-18); content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .expedition-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; }
 .expedition-grille article { display: grid; gap: 8px; align-content: start; padding-top: 14px; border-top: 2px solid var(--laiton-sombre); }
 .expedition-grille h3 { font-family: var(--f-titre); font-size: var(--fs-large); color: var(--laiton-clair); }

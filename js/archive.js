@@ -140,7 +140,9 @@
   }
 
   function ariaSpec(p) {
-    return `${nameText(p)}, ${R[p.rarete].nom}${p.eclat ? ', éclat' : ''}, ${isGift(p) ? 'cadeau, non vendu' : 'pièce de collection, ' + euros(p.prix)}, ${stockText(p)}`;
+    // Starts with the visible label text (N° and the sold-out badge) so the name matches what is seen.
+    const out = !stock(p);
+    return `N°${String(p.n).padStart(2, '0')}${out ? ' Épuisé' : ''}, ${nameText(p)}, ${R[p.rarete].nom}${p.eclat ? ', éclat' : ''}, ${isGift(p) ? 'cadeau, non vendu' : 'pièce de collection, ' + euros(p.prix)}${out ? '' : ', ' + stockText(p)}`;
   }
 
   // ---------- The cabinet ----------
@@ -165,7 +167,7 @@
         h += `<span class="cartel" style="left:50%;top:76.9%">Spécimen d'archive</span>`;
       } else {
         const [e, c] = p.place;
-        h += `<button type="button" class="tube r${p.rarete}${classes}" data-id="${p.id}" style="left:${COLUMNS[c]}%;bottom:${100 - SHELVES[e]}%" aria-label="${escapeHtml(ariaSpec(p))}"><span class="halo"></span>${Drawing.tube(p)}${p.eclat ? glitter(p) : ''}${stock(p) ? '' : '<span class="badge-epuise">Épuisé</span>'}</button>`;
+        h += `<button type="button" class="tube r${p.rarete}${classes}" data-id="${p.id}" style="left:${COLUMNS[c]}%;bottom:${100 - SHELVES[e]}%" aria-label="${escapeHtml(ariaSpec(p))}"><span class="halo"></span>${Drawing.tube(p)}${p.eclat ? glitter(p) : ''}${stock(p) ? '' : ' <span class="badge-epuise">Épuisé</span>'}</button>`;
         // no price tag in the cabinet for now (ticket #27): the price is on the sheet
       }
     }
@@ -1003,6 +1005,7 @@
   };
   if (imgEl.complete) lightUp(); else imgEl.addEventListener('load', lightUp, { once: true });
 
-  // Preload other cabinet images
-  window.addEventListener('load', () => A.forEach((a) => { const i = new Image(); i.src = a.image; }));
+  // Preload other cabinet images once the page has settled, so they do not compete with the first paint
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+  window.addEventListener('load', () => setTimeout(() => idle(() => A.forEach((a) => { const i = new Image(); i.src = a.image; })), 3000));
 })();
