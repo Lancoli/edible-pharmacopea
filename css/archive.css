@@ -246,7 +246,7 @@ p { margin: 0; }
 a { color: var(--laiton-clair); }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--laiton-clair); outline-offset: 3px; }
-.section-in, .bandeau-in, .ouverture-in, .salle-in {
+.section-in, .bandeau-in, .ouverture-in {
   max-width: 1360px;
   margin-inline: auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -393,14 +393,6 @@ button { font: inherit; color: inherit; }
   column-gap: 48px;
   row-gap: 12px;
   align-items: end;
-}
-.surtitre {
-  grid-column: 1 / -1;
-  font-family: var(--f-texte);
-  font-size: var(--fs-small);
-  letter-spacing: var(--letter-spacing-uppercase);
-  text-transform: uppercase;
-  color: var(--laiton);
 }
 .ouverture h1 {
   grid-row: 1 / span 2;
@@ -657,48 +649,6 @@ button { font: inherit; color: inherit; }
 .ratelier .pied.d { right: 1.5%; }
 
 /* tubes */
-.prix-tag {
-  position: absolute;
-  z-index: 2;
-  padding: .2cqw .55cqw .25cqw;
-  background: var(--parchemin);
-  color: var(--encre);
-  font-family: var(--f-texte);
-  font-size: var(--fs-small);
-  line-height: 1.2;
-  white-space: nowrap;
-  box-shadow: var(--shadow-tight);
-  rotate: 5deg;
-  transform-origin: 0 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .2s ease-out;
-}
-.prix-tag::before {
-  /* the string that ties it to the rail */
-  content: "";
-  position: absolute;
-  left: .4cqw;
-  bottom: 100%;
-  width: 1px;
-  height: .9cqw;
-  background: var(--fil);
-}
-.prix-tag.visible {
-  opacity: 1;
-}
-.prix-tag.barre { text-decoration: line-through; }
-.prix-tag.barre.visible {
-  opacity: .7;
-}
-.prix-tag.estompe { opacity: 0; }
-.prix-tag.estompe.visible {
-  opacity: .15;
-}
-.armoire.nuit .prix-tag { opacity: 0; }
-.armoire.nuit .prix-tag.visible {
-  opacity: .25;
-}
 
 .tube {
   position: absolute;
@@ -1008,15 +958,9 @@ button { font: inherit; color: inherit; }
 .etq-latin i { font-style: italic; }
 .etq-fr { font-size: var(--fs-base); color: var(--encre-pale); margin-top: 2px; }
 .etq-ligne { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--encre-overlay-35); }
-.etq-prix { font-family: var(--f-texte); font-size: var(--fs-large); font-variant-numeric: tabular-nums; }
 .etq-stock { font-family: var(--f-texte); font-size: var(--fs-small); color: var(--encre-pale); }
 .etq-stock.bas { color: var(--sceau); }
 .etq-texte { font-size: var(--fs-base); margin-top: 10px; color: var(--encre); }
-.etq-aide { font-family: var(--f-texte); font-size: var(--fs-small); color: var(--encre-pale); margin-top: 14px; }
-.etq-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.etq-stats div { display: grid; }
-.etq-stats b { font-family: var(--f-texte); font-weight: 400; font-size: var(--fs-large); line-height: 1; }
-.etq-stats span { font-family: var(--f-texte); font-size: var(--fs-small); color: var(--encre-pale); text-transform: uppercase; letter-spacing: var(--letter-spacing-uppercase); }
 .etq-ouvrir { margin-top: 14px; width: 100%; }
 
 .rarete { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-texte); font-size: var(--fs-small); }
@@ -1352,7 +1296,6 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
 .fiche-cultivar { font-style: normal; }
 .fiche-fr { font-size: var(--fs-base); color: var(--encre-pale); margin-top: 4px; }
 .fiche-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 14px; }
-.fiche-famille { font-family: var(--f-texte); font-size: var(--fs-base); }
 .tampon {
   position: absolute;
   top: 70px; right: 26px;
@@ -1594,7 +1537,6 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
   .intro-titre { font-size: var(--fs-large); }
   .intro-texte { font-size: var(--fs-base); }
   .tube::before { inset: -10% -70%; }
-  .prix-tag { font-size: var(--fs-base); }
   .cartel, .carton { font-size: var(--fs-base); }
   .herbier-bilan { grid-template-columns: minmax(0, 1fr); }
   .paliers { grid-template-columns: minmax(0, 1fr); }

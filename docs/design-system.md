@@ -18,7 +18,6 @@ Two blocks never cover each other. A block that must sit over another is a **lay
 
 **Application-specific**:
 - The cabinet (`.armoire`) is the main scene, never covered by UI
-- Price tags (`.prix-tag`) float above tubes but are pointer-events: none (decorative layer)
 - The table (`.table`) slides in next to the cabinet without overlapping it (scene width shrinks)
 - Dialogs (`.vue`, `.fiche`, `.caisse`) open as full layers with backdrop
 
