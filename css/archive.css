@@ -24,6 +24,14 @@
   --r4: hsl(280, 65%, 72%);
   --r5: hsl(48, 85%, 72%);
   --h-bandeau: 61px;
+  /* buttons: one family, rounded, no border; brass gradient for actions, a soft tinted glass for the rest */
+  --btn-plein: linear-gradient(160deg, var(--laiton-clair) 0%, var(--laiton) 55%, hsl(var(--hue), 45%, 46%) 100%);
+  --btn-doux: linear-gradient(160deg, hsla(var(--hue), 55%, 75%, .2) 0%, hsla(var(--hue), 45%, 58%, .08) 100%);
+  --btn-doux-survol: linear-gradient(160deg, hsla(var(--hue), 55%, 75%, .32) 0%, hsla(var(--hue), 45%, 58%, .16) 100%);
+  --rond: 999px; /* pill: buttons, chips, counters */
+  --rond-carte: 16px; /* rounded tabs */
+  --t-btn: background .2s ease-out, color .2s ease-out, box-shadow .2s ease-out, filter .2s ease-out;
+  --btn-ombre: 0 6px 18px -10px hsla(var(--hue), 60%, 60%, .7);
 
   /* Dark backgrounds (wood, shadow) */
   --bois-sombre: hsl(var(--hue), 25%, 10%);
@@ -290,16 +298,16 @@ button { font: inherit; color: inherit; }
   align-items: center;
   gap: 8px;
   padding: 6px 12px 6px 6px;
-  border: 1px solid var(--laiton-overlay-45);
-  border-radius: 999px;
-  background: var(--panneau-overlay-70);
+  border: 0;
+  border-radius: var(--rond);
+  background: var(--btn-doux);
   font-family: var(--f-etiq);
   font-size: var(--fs-small);
   cursor: pointer;
 }
 .interrupteur-levier {
   width: 30px; height: 18px;
-  border-radius: 999px;
+  border-radius: var(--rond);
   background: var(--metal-sombre);
   position: relative;
   box-shadow: inset var(--shadow-tight);
@@ -320,8 +328,8 @@ button { font: inherit; color: inherit; }
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--laiton-overlay-30);
+  border-radius: var(--rond);
+  background: var(--btn-doux);
   font-family: var(--f-etiq);
   font-size: var(--fs-small);
   color: var(--laiton-clair);
@@ -334,21 +342,22 @@ button { font: inherit; color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
-  border: 1px solid var(--laiton);
-  background: var(--grain-bois), linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-fonce-bas));
-  background-blend-mode: soft-light, normal;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--rond);
+  background: var(--btn-doux);
   color: var(--laiton-clair);
   font-family: var(--f-titre);
   font-size: var(--fs-base);
   cursor: pointer;
+  transition: var(--t-btn);
 }
 .btn-caisse svg { width: 22px; height: 18px; }
-.btn-caisse:hover { border-color: var(--laiton-clair); box-shadow: inset 0 0 0 1px var(--laiton-clair); }
+.btn-caisse:hover { background: var(--btn-doux-survol); }
 .caisse-nb {
   min-width: 22px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--rond);
   background: var(--sceau);
   color: var(--creme);
   font-family: var(--f-etiq);
@@ -437,18 +446,18 @@ button { font: inherit; color: inherit; }
 .console-in { flex-wrap: nowrap; }
 .fleche {
   flex: none;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--laiton-overlay-40);
+  width: 40px;
+  height: 40px;
+  border: 0;
   border-radius: 50%;
-  background: var(--panneau-overlay-70);
+  background: var(--btn-doux);
   color: var(--laiton-clair);
   font-size: var(--fs-large);
   line-height: 1;
   cursor: pointer;
-  transition: border-color .2s ease-out, box-shadow .2s ease-out;
+  transition: var(--t-btn);
 }
-.fleche:hover { border-color: var(--laiton-clair); box-shadow: 0 0 12px -4px var(--neon); /* glow, kept as is */ }
+.fleche:hover { background: var(--btn-plein); color: var(--encre); }
 /* the four cabinets as real tab cards (ticket #30) */
 .choix-armoires { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .choix {
@@ -456,17 +465,17 @@ button { font: inherit; color: inherit; }
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 12px;
   align-items: center;
-  padding: 10px 14px 10px;
-  border: 1px solid var(--laiton-overlay-22);
-  background: var(--bois-overlay-55);
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--rond-carte);
+  background: var(--btn-doux);
   text-align: left;
   cursor: pointer;
-  transition: border-color .2s ease-out, background-color .2s ease-out, box-shadow .2s ease-out;
+  transition: var(--t-btn);
 }
-.choix:hover { border-color: var(--laiton-overlay-45); }
+.choix:hover { background: var(--btn-doux-survol); }
 .choix[aria-selected="true"] {
-  border-color: var(--laiton);
-  background: var(--bois-overlay-85);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 26%, transparent), hsla(var(--hue), 45%, 58%, .1));
   box-shadow: 0 0 18px -6px var(--c); /* glow, kept as is */
 }
 .choix-num { grid-row: span 2; font-family: var(--f-titre); font-size: var(--fs-large); line-height: 1; color: var(--c); }
@@ -478,17 +487,18 @@ button { font: inherit; color: inherit; }
 
 .filtres { display: flex; flex-wrap: wrap; gap: 6px; }
 .puce {
-  padding: 4px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--laiton-overlay-30);
-  background: transparent;
+  padding: 5px 13px;
+  border: 0;
+  border-radius: var(--rond);
+  background: var(--btn-doux);
   font-family: var(--f-etiq);
   font-size: var(--fs-small);
   color: var(--texte);
   cursor: pointer;
+  transition: var(--t-btn);
 }
-.puce:hover { border-color: var(--laiton); }
-.puce[aria-pressed="true"] { background: var(--laiton); color: var(--encre); border-color: var(--laiton); }
+.puce:hover { background: var(--btn-doux-survol); }
+.puce[aria-pressed="true"] { background: var(--btn-plein); color: var(--encre); }
 
 .recherche { position: relative; margin-left: auto; flex: 0 1 210px; min-width: 150px; }
 .etiquette-champ { font-family: var(--f-etiq); font-size: var(--fs-small); letter-spacing: var(--letter-spacing-uppercase); text-transform: uppercase; color: var(--texte-doux); }
@@ -998,7 +1008,7 @@ button { font: inherit; color: inherit; }
 .marque-eclat {
   display: inline-block;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--rond);
   font-family: var(--f-etiq);
   font-size: var(--fs-small);
   color: var(--indigo-sombre);
@@ -1014,25 +1024,26 @@ button { font: inherit; color: inherit; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 10px 18px;
-  border: 1px solid var(--laiton-sombre);
-  background: linear-gradient(180deg, var(--gradient-verre-haut) 0%, var(--gradient-metal-moyen) 48%, var(--gradient-metal-bas) 100%);
+  padding: 10px 22px;
+  border: 0;
+  border-radius: var(--rond);
+  background: var(--btn-plein);
   color: var(--encre);
   font-family: var(--f-titre);
   font-size: var(--fs-base);
+  text-decoration: none;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 var(--blanc-50), var(--shadow-tight);
-  transition: filter .2s ease-out, box-shadow .2s ease-out;
+  box-shadow: var(--btn-ombre);
+  transition: var(--t-btn);
 }
-.btn:hover { filter: brightness(1.08); box-shadow: inset 0 1px 0 var(--blanc-50), inset 0 0 0 1px var(--encre), var(--shadow-tight); }
+.btn:hover { filter: brightness(1.08); box-shadow: 0 8px 22px -10px var(--neon); }
 .btn:disabled { filter: grayscale(.8) brightness(.8); cursor: not-allowed; }
 .btn-creux {
-  background: transparent;
-  color: inherit;
-  border: 1px solid currentColor;
+  background: var(--btn-doux);
+  color: var(--laiton-clair);
   box-shadow: none;
 }
-.btn-creux:hover { filter: none; box-shadow: inset 0 0 0 1px currentColor; }
+.btn-creux:hover { filter: none; background: var(--btn-doux-survol); box-shadow: none; }
 
 /* ---------- Sections ---------- */
 .section-tete { display: grid; gap: 8px; margin-bottom: 26px; max-width: 70ch; }
@@ -1149,8 +1160,8 @@ dialog.vue .registre, dialog.vue .herbier { border-top: 0; padding-block: 30px 5
 .seve-jauge { display: grid; gap: 10px; min-width: 0; }
 .seve-titre { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--f-etiq); font-size: var(--fs-small); color: var(--texte-doux); }
 .seve-titre b { color: var(--seve-claire); font-weight: 400; }
-.seve-tube { position: relative; height: 14px; border-radius: 999px; background: var(--blanc-06); box-shadow: inset var(--shadow-tight), inset 0 0 0 1px var(--laiton-overlay-40); }
-.seve-tube i { position: absolute; inset: 2px auto 2px 2px; border-radius: 999px; background: linear-gradient(90deg, var(--vert-sombre), var(--seve-claire)); box-shadow: 0 0 10px var(--vert-glow-60); /* glow kept */ transition: width .6s ease-out; }
+.seve-tube { position: relative; height: 14px; border-radius: var(--rond); background: var(--blanc-06); box-shadow: inset var(--shadow-tight), inset 0 0 0 1px var(--laiton-overlay-40); }
+.seve-tube i { position: absolute; inset: 2px auto 2px 2px; border-radius: var(--rond); background: linear-gradient(90deg, var(--vert-sombre), var(--seve-claire)); box-shadow: 0 0 10px var(--vert-glow-60); /* glow kept */ transition: width .6s ease-out; }
 .paliers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .palier { padding: 8px 10px; border-left: 2px solid var(--laiton-overlay-35); font-size: var(--fs-base); color: var(--texte-doux); }
 .palier b { display: block; font-family: var(--f-etiq); font-weight: 400; font-size: var(--fs-small); color: var(--laiton); }
@@ -1239,15 +1250,16 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
   top: 10px; right: 10px;
   z-index: 2;
   width: 38px; height: 38px;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid var(--laiton-overlay-60);
-  background: var(--nuit-overlay-80);
+  background: var(--btn-doux);
   color: var(--laiton-clair);
   font-size: var(--fs-large);
   line-height: 1;
   cursor: pointer;
+  transition: var(--t-btn);
 }
-.fermer:hover { background: var(--laiton); color: var(--encre); }
+.fermer:hover { background: var(--btn-plein); color: var(--encre); }
 
 /* Sheet */
 .fiche { width: min(1020px, calc(100vw - 24px)); background: transparent; overflow: visible; }
@@ -1283,8 +1295,8 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
 .visionneuse .grande-cloche { position: relative; z-index: 1; width: min(330px, 86%); margin-bottom: 4px; }
 .visionneuse .grande-cloche svg { width: 100%; height: auto; }
 .visionneuse-legende { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-family: var(--f-etiq); font-size: var(--fs-small); color: var(--texte-doux); z-index: 1; }
-.nav-fiche { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--laiton-overlay-50); background: var(--nuit-overlay-70); color: var(--laiton-clair); cursor: pointer; font-size: var(--fs-base); }
-.nav-fiche:hover { background: var(--laiton); color: var(--encre); }
+.nav-fiche { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--btn-doux); color: var(--laiton-clair); cursor: pointer; font-size: var(--fs-base); transition: var(--t-btn); }
+.nav-fiche:hover { background: var(--btn-plein); color: var(--encre); }
 .nav-fiche.prec { left: 10px; }
 .nav-fiche.suiv { right: 10px; }
 
@@ -1392,8 +1404,8 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
 .ligne-droite { display: grid; justify-items: end; gap: 6px; }
 .ligne-prix { font-family: var(--f-latin); font-size: var(--fs-base); font-variant-numeric: tabular-nums; }
 .qte { display: inline-flex; align-items: center; border: 1px solid var(--laiton-overlay-40); }
-.qte button { width: 26px; height: 26px; border: 0; background: none; color: var(--laiton-clair); cursor: pointer; font-size: var(--fs-base); }
-.qte button:hover { background: var(--laiton-overlay-20); }
+.qte button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: var(--laiton-clair); cursor: pointer; font-size: var(--fs-base); }
+.qte button:hover { background: var(--btn-doux-survol); }
 .qte button:disabled { opacity: .3; cursor: not-allowed; }
 .qte span { min-width: 22px; text-align: center; font-family: var(--f-etiq); font-size: var(--fs-small); }
 .caisse-vide { display: grid; gap: 12px; justify-items: start; padding: 24px 4px; color: var(--texte-doux); }
@@ -1454,7 +1466,7 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
 .fourniture .btn { padding: 6px 12px; font-size: var(--fs-base); }
 .cadenas { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 18px 0 8px; }
 .cadenas svg { width: 70px; height: 80px; color: var(--laiton); }
-.cadenas-barre { width: min(320px, 100%); height: 10px; border-radius: 999px; background: var(--blanc-08); box-shadow: inset 0 0 0 1px var(--laiton-overlay-40); overflow: hidden; }
+.cadenas-barre { width: min(320px, 100%); height: 10px; border-radius: var(--rond); background: var(--blanc-08); box-shadow: inset 0 0 0 1px var(--laiton-overlay-40); overflow: hidden; }
 .cadenas-barre i { display: block; height: 100%; background: linear-gradient(90deg, var(--laiton-sombre), var(--laiton-clair)); }
 .cadenas p { font-family: var(--f-etiq); font-size: var(--fs-small); color: var(--texte-doux); }
 .secrets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
