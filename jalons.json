@@ -79,8 +79,8 @@
       "id": "auto-git",
       "texte": "N0 · dépôt git propre (rien en attente de commit)",
       "pour": "git",
-      "preuve": "1 fichier(s) non commité(s)",
-      "fait": true,
+      "preuve": "13 fichier(s) non commité(s)",
+      "fait": false,
       "auto": true,
       "fait_le": "2026-11-28T13:59:48.013Z"
     },
@@ -112,17 +112,17 @@
     }
   ],
   "etat": {
-    "date": "2026-11-28T17:17:13.417Z",
-    "niveau": "N0",
-    "prochain": "N1",
+    "date": "2026-11-28T19:51:11.635Z",
+    "niveau": null,
+    "prochain": "N0",
     "bloque": [
-      "console"
+      "git"
     ],
     "humain": {},
     "criteres": {
       "git": {
-        "ok": true,
-        "preuve": "propre",
+        "ok": false,
+        "preuve": "13 fichier(s) non commité(s)",
         "niveau": "N0",
         "texte": "dépôt git propre (rien en attente de commit)",
         "type": "auto"
@@ -136,7 +136,7 @@
       },
       "readme": {
         "ok": true,
-        "preuve": "1683 caractères",
+        "preuve": "1676 caractères",
         "niveau": "N0",
         "texte": "README : ce que c'est, comment le lancer (≥ 300 caractères)",
         "type": "auto"
