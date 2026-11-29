@@ -9,7 +9,9 @@ People who grow medicinal plants from seed and like collecting. They get seed sa
 
 ## What I want to present
 
-What people should see and remember when they arrive.
+- The cabinet in four neons: the collector's object first.
+- Each seed with its traditional use, its precautions and its drawing.
+- The gift: a cutting in a tube slipped into every order.
 
 ## Available now
 
@@ -24,8 +26,11 @@ What people should see and remember when they arrive.
 
 ## Later
 
-- [ ] …
+- [ ] Real shop (N3): payment, terms of sale, shipping
+- [ ] Each seed linked to its Jardin de demain guide
+- [ ] Printed botanical plates (Lancoli's drawings) as collector's pieces
 
 ## Not planned
 
-What the product won't do, to stay simple.
+- Medical advice: traditional uses and precautions only.
+- Selling common cuttings on their own.
