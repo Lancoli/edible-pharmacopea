@@ -1036,7 +1036,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- On demand: the herbarium and the registry, outside the scroll (ticket #30) ---------- */
 .consulter { padding-block: 34px 10px; border-top: 1px solid var(--laiton-overlay-18); }
-.consulter-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.consulter-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .invite {
   display: grid;
   gap: 6px;
@@ -1211,7 +1211,7 @@ dialog.vue .registre, dialog.vue .herbier { border-top: 0; padding-block: 30px 5
 
 /* Shipping */
 .expedition { padding-block: 40px 70px; border-top: 1px solid var(--laiton-overlay-18); }
-.expedition-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; }
+.expedition-grille { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px; }
 .expedition-grille article { display: grid; gap: 8px; align-content: start; padding-top: 14px; border-top: 2px solid var(--laiton-sombre); }
 .expedition-grille h3 { font-family: var(--f-titre); font-size: var(--fs-large); color: var(--laiton-clair); }
 .expedition-grille p { font-size: var(--fs-base); color: var(--texte); }
@@ -1570,4 +1570,38 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Hero actions, cabinet heading, gifts */
+.ouverture-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.salle-tete { max-width: 70ch; margin: 0 auto 18px; padding-inline: 16px; }
+.fiche-statut { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--encre-pale); font-size: var(--fs-base); color: var(--encre); }
+
+/* Seed library */
+dialog.vue .grainotheque { padding-block: 30px 50px; }
+.graines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.graine {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  background: var(--parchemin);
+  background-image: var(--grain-papier);
+  color: var(--encre);
+  border-left: 4px solid var(--c, var(--laiton));
+}
+.graine-vis svg { width: 100%; height: auto; display: block; }
+.graine h3 { font-family: var(--f-latin); font-weight: 400; font-size: var(--fs-large); line-height: 1.1; }
+.graine h3 small { display: block; font-size: var(--fs-base); color: var(--encre-pale); }
+.graine-corps { display: grid; gap: 8px; align-content: start; font-size: var(--fs-base); }
+.graine-prec { color: var(--encre-pale); }
+.graine-achat { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 4px; }
+.graine-achat .btn { padding: 6px 12px; }
+.graines-note { margin-top: 20px; color: var(--texte-doux); font-size: var(--fs-base); }
+@media (max-width: 900px) {
+  .graines { grid-template-columns: minmax(0, 1fr); }
+  .expedition-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .graine { grid-template-columns: 56px minmax(0, 1fr); }
 }

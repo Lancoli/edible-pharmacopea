@@ -393,3 +393,28 @@ window.FOURNITURES = [
   { id: 'liege', nom: 'Planche de liège naturel', detail: '30 cm, pour les plantes en écailles', prix: 12 },
   { id: 'gel', nom: 'Gel de bouturage', detail: 'Flacon de 25 ml', prix: 7 }
 ];
+
+// The seed library: sachets of medicinal plants, aligned with the Jardin de demain pharmacopoeia
+// (same plants, same precautions). Prices are a first proposal, to be confirmed by the owner.
+window.GRAINES = [
+  { id: 'graines-camomille', nom: 'Camomille romaine', latin: 'Chamaemelum nobile', detail: 'Sachet d\'environ 200 graines', prix: 3.5, couleur: '#d9c98a',
+    usage: 'Traditionnellement en infusion après le repas : digestion difficile, petites tensions nerveuses.',
+    semis: 'Semis de mars à mai, graines à peine couvertes, plein soleil.',
+    precautions: 'À éviter en cas d\'allergie aux Astéracées (marguerite, arnica, armoise…).' },
+  { id: 'graines-calendula', nom: 'Souci officinal', latin: 'Calendula officinalis', detail: 'Sachet d\'environ 40 graines', prix: 3, couleur: '#f08a1c',
+    usage: 'Fleurs en macérat huileux ou en compresse : peaux sèches, petites irritations (usage externe).',
+    semis: 'Semis d\'avril à mai en place, il se ressème seul.',
+    precautions: 'Allergie aux Astéracées. Usage externe à privilégier.' },
+  { id: 'graines-lavande', nom: 'Lavande vraie', latin: 'Lavandula angustifolia', detail: 'Sachet d\'environ 80 graines', prix: 3.5, couleur: '#7e6fb0',
+    usage: 'Épis en infusion ou en sachet près de l\'oreiller : nervosité légère, endormissement.',
+    semis: 'Semis en godets au printemps, germination lente (3 à 6 semaines).',
+    precautions: 'Les fleurs ne sont pas l\'huile essentielle : celle-ci ne s\'avale pas sans avis.' },
+  { id: 'graines-mauve', nom: 'Mauve sylvestre', latin: 'Malva sylvestris', detail: 'Sachet d\'environ 100 graines', prix: 3, couleur: '#b57ab0',
+    usage: 'Fleurs en infusion : irritations de la gorge.',
+    semis: 'Semis d\'avril à juin, 1 cm de profondeur, mi-ombre ou soleil.',
+    precautions: 'Les mucilages peuvent gêner l\'absorption d\'un médicament pris en même temps : espacer de deux heures.' },
+  { id: 'graines-tilleul', nom: 'Tilleul', latin: 'Tilia cordata', detail: 'Sachet de 15 graines (stratifiées)', prix: 4.5, couleur: '#b8b06c',
+    usage: 'Inflorescences en infusion : légère nervosité, sommeil, début de rhume.',
+    semis: 'Graines à stratifier au froid plusieurs mois : un arbre de patience.',
+    precautions: 'Bien toléré. Choisir des fleurs récoltées loin des routes.' }
+];

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Archive Botanique</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Boutures de plantes d'intérieur rares, scellées en tube. Quatre armoires, quarante espèces, un herbier à compléter.">
+<meta name="description" content="Une grainothèque de plantes de la pharmacopée, et un cabinet de boutures rares en tube, offertes ou réservées aux collectionneurs.">
 <meta property="og:title" content="Archive Botanique">
-<meta property="og:description" content="Boutures de plantes d'intérieur rares, scellées en tube. Quatre armoires, quarante espèces, un herbier à compléter.">
+<meta property="og:description" content="Une grainothèque de plantes de la pharmacopée, et un cabinet de boutures rares en tube, offertes ou réservées aux collectionneurs.">
 <meta property="og:image" content="https://lancoli.com/archive-botanique/assets/img/cabinet-green.webp">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lancoli.com/archive-botanique/">
@@ -33,7 +33,7 @@
         </svg>
         <span class="marque-texte">
           <span class="marque-nom">Archive Botanique</span>
-          <span class="marque-sous">Boutures rares, scellées en tube</span>
+          <span class="marque-sous">Grainothèque &amp; pharmacopée</span>
         </span>
       </a>
       <div class="outils">
@@ -56,13 +56,18 @@
 
   <section class="ouverture" aria-labelledby="titre">
     <div class="ouverture-in">
-      <h1 id="titre">Boutures rares, <em>scellées en tube.</em></h1>
-      <p class="chapeau">Quatre armoires, quarante espèces. Chaque tube contient une bouture prélevée sur nos pieds mères, posée sur sphaigne et fermée à la cire. Ouvrez une armoire, choisissez un tube, remplissez votre herbier.</p>
+      <h1 id="titre">Des graines de pharmacopée, <em>et des boutures en cadeau.</em></h1>
+      <p class="chapeau">La grainothèque réunit les plantes médicinales du jardin : camomille, souci, lavande, mauve, tilleul, avec leurs usages traditionnels et leurs précautions. Chaque colis de graines peut partir avec un tube offert, une bouture prélevée sur nos pieds mères. Les plus rares restent au cabinet, pour les collectionneurs.</p>
+      <p class="ouverture-actions"><button type="button" class="btn" data-vue="grainotheque">Ouvrir la grainothèque</button> <a class="btn btn-creux" href="#armoires">Voir le cabinet</a></p>
       <dl class="chiffres" id="chiffres"></dl>
     </div>
   </section>
 
   <section class="salle" id="armoires" aria-label="Les armoires">
+    <header class="section-tete salle-tete">
+      <h2>Le cabinet de boutures</h2>
+      <p>Les boutures ne se vendent plus seules. Les tubes communs sont <b>offerts</b> avec un colis de graines ; les spécimens rares (étagère « Rare » et au-dessus) sont des <b>pièces de collection</b>.</p>
+    </header>
     <div class="console">
       <div class="console-in">
         <button type="button" class="fleche" data-pas="-1" aria-label="Armoire précédente">‹</button>
@@ -105,6 +110,11 @@
   <!-- the herbarium and the registry are no longer in the scroll: they are opened on demand (ticket #30) -->
   <section class="consulter" aria-label="À consulter">
     <div class="section-in consulter-in">
+      <button type="button" class="invite" data-vue="grainotheque">
+        <span class="invite-titre">La grainothèque</span>
+        <span class="invite-texte">Cinq plantes de la pharmacopée, en sachets de graines.</span>
+        <span class="invite-lien">Ouvrir la grainothèque →</span>
+      </button>
       <button type="button" class="invite" data-vue="herbier">
         <span class="invite-titre">Votre herbier</span>
         <span class="invite-texte" id="invite-herbier">Une feuille pressée pour chaque tube reçu.</span>
@@ -112,7 +122,7 @@
       </button>
       <button type="button" class="invite" data-vue="registre">
         <span class="invite-titre">Registre des spécimens</span>
-        <span class="invite-texte">L'inventaire complet, armoire par armoire.</span>
+        <span class="invite-texte">L'inventaire des boutures, armoire par armoire : cadeaux et pièces de collection.</span>
         <span class="invite-lien">Consulter le registre →</span>
       </button>
     </div>
@@ -124,7 +134,7 @@
     <div class="section-in">
       <header class="section-tete">
         <h2 id="titre-registre">Registre des spécimens</h2>
-        <p>L'inventaire complet, armoire par armoire. Triez par numéro, rareté ou prix.</p>
+        <p>L'inventaire des boutures, armoire par armoire. Les tubes « offerts » accompagnent un colis de graines ; les autres sont des pièces de collection. Triez par numéro, rareté ou prix.</p>
       </header>
       <div class="registre-papier">
         <div class="registre-defile">
@@ -162,15 +172,33 @@
   </section>
   </dialog>
 
+  <dialog class="vue" id="vue-grainotheque" aria-labelledby="titre-grainotheque">
+  <button type="button" class="fermer" data-fermer aria-label="Fermer la grainothèque">×</button>
+  <section class="grainotheque" id="grainotheque">
+    <div class="section-in">
+      <header class="section-tete">
+        <h2 id="titre-grainotheque">La grainothèque</h2>
+        <p>Des graines de plantes de la pharmacopée, les mêmes que celles de la <a href="../JardinDeDemain/pharmacopee.html">pharmacopée du Jardin de demain</a> : usage traditionnel, semis et précautions. Un colis de graines peut partir avec un tube offert.</p>
+      </header>
+      <div class="graines" id="graines"></div>
+      <p class="graines-note">Ces fiches rappellent des usages traditionnels, elles ne remplacent pas l'avis d'un médecin ou d'un pharmacien.</p>
+    </div>
+  </section>
+  </dialog>
+
   <section class="expedition" id="expedition" aria-labelledby="titre-expedition">
     <div class="section-in">
       <header class="section-tete">
-        <h2 id="titre-expedition">Du pied mère à votre fenêtre</h2>
+        <h2 id="titre-expedition">Du sachet au jardin, du tube à la fenêtre</h2>
       </header>
       <div class="expedition-grille">
         <article>
-          <h3>Le tube</h3>
-          <p>Une bouture avec au moins un nœud et une feuille saine, posée sur sphaigne humide dans un tube en verre. Le bouchon de liège est scellé à la cire : la couleur de la cire indique la rareté.</p>
+          <h3>Les graines</h3>
+          <p>Un sachet par plante, avec sa fiche : semis, usage traditionnel, précautions. Les graines voyagent à plat, sous enveloppe, dans le même colis que les tubes.</p>
+        </article>
+        <article>
+          <h3>Le tube offert</h3>
+          <p>Une bouture avec au moins un nœud et une feuille saine, posée sur sphaigne humide dans un tube en verre. Le bouchon de liège est scellé à la cire : la couleur de la cire indique la rareté. Un tube par colis de graines, offert ; les pièces de collection sont à part.</p>
         </article>
         <article>
           <h3>L'envoi</h3>
@@ -182,7 +210,7 @@
         </article>
         <article>
           <h3>La garantie</h3>
-          <p>Arrivée vivante ou remplacée. Envoyez une photo du tube fermé dans les 24 heures qui suivent la livraison, on renvoie le spécimen ou on rembourse.</p>
+          <p>Pour les tubes (offerts ou de collection) : arrivée vivante ou remplacée. Envoyez une photo du tube fermé dans les 24 heures qui suivent la livraison, on renvoie le spécimen ou on rembourse.</p>
         </article>
       </div>
       <div class="sortie">
@@ -199,7 +227,7 @@
 
   <footer class="pied">
     <div class="section-in pied-in">
-      <p>Archive Botanique · toutes nos boutures viennent de pieds mères cultivés, aucune plante n'est prélevée dans la nature.</p>
+      <p>Archive Botanique · graines et boutures viennent de plantes cultivées, aucune plante n'est prélevée dans la nature.</p>
       <p class="pied-note">Prototype : le paiement et les e-mails ne sont pas encore branchés. Le panier et l'herbier sont gardés dans ce navigateur.</p>
     </div>
   </footer>

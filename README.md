@@ -4,7 +4,7 @@
 [![quality](https://github.com/Lancoli/edible-pharmacopea/actions/workflows/quality.yml/badge.svg)](https://github.com/Lancoli/edible-pharmacopea/actions/workflows/quality.yml) [![release](https://img.shields.io/github/v/release/Lancoli/edible-pharmacopea?include_prereleases&label=version)](https://github.com/Lancoli/edible-pharmacopea/releases) [![Conventional Commits](https://img.shields.io/badge/commits-conventional%20%2B%20gitmoji-ff69b4)](https://www.conventionalcommits.org/) [![last commit](https://img.shields.io/github/last-commit/Lancoli/edible-pharmacopea)](https://github.com/Lancoli/edible-pharmacopea/commits)
 <!-- /badges -->
 
-A shop of cuttings in tubes, presented as a collector's cabinet ("Botanical Archive", in four neons).
+A seed library of medicinal plants (pharmacopoeia, consistent with JardinDeDemain) plus a collector's cabinet of cuttings in tubes ("Botanical Archive", in four neons). Cuttings are no longer sold as such: common ones are gifts slipped into a seed order, rare ones (rarity 4-5) are collector's pieces.
 Today a showcase: payment is not wired. Goal: a real shop, with payment and terms of sale (level N3).
 The interface is French; its move to `i18n/` (fr default, en) is the next language step.
 

@@ -5,7 +5,17 @@
   const A = window.ARMOIRES, S = window.SPECIMENS, SECRET_SPECIMENS = window.TIROIR_SECRET, F = window.FOURNITURES, R = window.RARETES;
   const ALL_SPECIMENS = S.concat(SECRET_SPECIMENS);
   const byId = Object.fromEntries(ALL_SPECIMENS.map((p) => [p.id, p]));
+  const GR = window.GRAINES;
   const supplyById = Object.fromEntries(F.map((x) => [x.id, x]));
+  const seedById = Object.fromEntries(GR.map((x) => [x.id, x]));
+  // Goods without stock or herbarium (supplies, seed sachets) share the same cart lines
+  const goodsById = Object.assign({}, supplyById, seedById);
+  const isGoods = (format) => format === 'fourniture' || format === 'graine';
+  // Cuttings are no longer sold as such: common ones are gifts slipped into a seed order,
+  // the rare ones (4 and 5) stay as collector's pieces, on sale.
+  const isGift = (p) => !p.secret && p.rarete <= 3;
+  const seedsInCart = () => state.panier.some((l) => l.format === 'graine');
+  const giftInCart = () => state.panier.some((l) => l.format === 'cadeau');
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -33,7 +43,10 @@
     if (stored && typeof stored === 'object') Object.assign(state, stored);
   } catch (e) { /* storage unavailable: start from scratch */ }
   if (!(state.armoire >= 0 && state.armoire < A.length)) state.armoire = 0;
-  state.panier = (state.panier || []).filter((l) => byId[l.id] || supplyById[l.id]);
+  state.panier = (state.panier || []).filter((l) => byId[l.id] || goodsById[l.id]);
+  // Old carts: a common cutting priced as a cutting is no longer sold
+  state.panier = state.panier.filter((l) => isGoods(l.format) || l.format === 'cadeau' || !isGift(byId[l.id]));
+  if (!seedsInCart()) state.panier = state.panier.filter((l) => l.format !== 'cadeau');
 
   function save() {
     try {
@@ -127,7 +140,7 @@
   }
 
   function ariaSpec(p) {
-    return `${nameText(p)}, ${R[p.rarete].nom}${p.eclat ? ', éclat' : ''}, ${euros(p.prix)}, ${stockText(p)}`;
+    return `${nameText(p)}, ${R[p.rarete].nom}${p.eclat ? ', éclat' : ''}, ${isGift(p) ? 'cadeau, non vendu' : 'pièce de collection, ' + euros(p.prix)}, ${stockText(p)}`;
   }
 
   // ---------- The cabinet ----------
@@ -330,8 +343,9 @@
       for (let k = 1; k <= 5; k++) pts += `<i class="${k <= p.soins[i] ? 'on' : ''}"></i>`;
       return `<div><dt>${name}</dt><dd aria-label="${p.soins[i]} sur 5">${pts}</dd></div>`;
     }).join('');
-    const formats = [`<label class="format"><input type="radio" name="format" id="format-bouture" value="bouture" checked><span>Bouture en tube<small>Un nœud, une ou deux feuilles, sur sphaigne</small></span><b>${euros(p.prix)}</b></label>`];
-    if (p.racinee) formats.push(`<label class="format"><input type="radio" name="format" id="format-racinee" value="racinee"><span>Bouture racinée<small>Racines de 3 à 5 cm, prête à empoter</small></span><b>${euros(p.racinee)}</b></label>`);
+    const gift = isGift(p);
+    const formats = [`<label class="format"><input type="radio" name="format" id="format-bouture" value="bouture" checked><span>Pièce de collection en tube<small>Un nœud, une ou deux feuilles, sur sphaigne</small></span><b>${euros(p.prix)}</b></label>`];
+    if (p.racinee && !gift) formats.push(`<label class="format"><input type="radio" name="format" id="format-racinee" value="racinee"><span>Bouture racinée<small>Racines de 3 à 5 cm, prête à empoter</small></span><b>${euros(p.racinee)}</b></label>`);
     const underBell = p.place && p.place[0] === 'cloche'
       ? `<div class="grande-cloche">${Drawing.cloche(p)}</div>`
       : `<div class="grand-tube">${Drawing.tube(p)}</div>`;
@@ -353,10 +367,12 @@
         <p class="fiche-texte">${p.texte}</p>
         <p class="fiche-origine"><b>Origine</b> · ${p.origine}</p>
         <dl class="soins">${care}</dl>
-        ${n ? `<fieldset class="formats"><legend>Format</legend>${formats.join('')}</fieldset>` : ''}
+        ${gift ? `<p class="fiche-statut"><b>Tube offert</b> · glissé en cadeau dans un colis de graines. Les boutures ne se vendent plus seules.</p>` : (n ? `<fieldset class="formats"><legend>Format</legend>${formats.join('')}</fieldset>` : '')}
         <div class="fiche-actions">
           ${n
-            ? `<button type="button" class="btn" id="fiche-ajout">Ajouter au colis · <span id="fiche-ajout-prix">${euros(p.prix)}</span></button>`
+            ? (gift
+              ? `<button type="button" class="btn" id="fiche-ajout">Choisir en cadeau · <span id="fiche-ajout-prix">offert</span></button>`
+              : `<button type="button" class="btn" id="fiche-ajout">Ajouter au colis · <span id="fiche-ajout-prix">${euros(p.prix)}</span></button>`)
             : `<button type="button" class="btn btn-creux" id="fiche-rappel">Me prévenir au retour</button>`}
           <span class="fiche-stock${n && n <= 2 ? ' bas' : ''}">${stockText(p)}${alreadyTaken ? ` · ${alreadyTaken} déjà dans le colis` : ''}</span>
         </div>
@@ -379,7 +395,7 @@
     const v = e.target.closest('[data-voisin]');
     if (v && currentSheet) return openSheet(neighbours(currentSheet)[v.dataset.voisin === '-1' ? 0 : 1].id);
     if (e.target.closest('#fiche-ajout')) {
-      const format = ($('input[name="format"]:checked', sheetEl) || {}).value || 'bouture';
+      const format = isGift(currentSheet) ? 'cadeau' : (($('input[name="format"]:checked', sheetEl) || {}).value || 'bouture');
       if (addToCart(currentSheet.id, format)) closeSheet();
       return;
     }
@@ -414,13 +430,18 @@
   let checkoutMode = 'liste';
 
   function linePrice(l) {
-    if (l.format === 'fourniture') return supplyById[l.id].prix;
+    if (isGoods(l.format)) return goodsById[l.id].prix;
+    if (l.format === 'cadeau') return 0;
     const p = byId[l.id];
     return l.format === 'racinee' ? p.racinee : p.prix;
   }
 
   function addToCart(id, format) {
-    if (format !== 'fourniture') {
+    if (format === 'cadeau') {
+      if (!seedsInCart()) { toast("Les tubes offerts accompagnent un colis de graines : ajoutez d'abord un sachet à la grainothèque."); return false; }
+      if (giftInCart()) { toast('Un seul tube offert par colis.'); return false; }
+    }
+    if (!isGoods(format)) {
       const p = byId[id];
       const remaining = stock(p) - inCart(id);
       if (remaining <= 0) {
@@ -432,7 +453,7 @@
     if (l) l.qte += 1; else state.panier.push({ id, format, qte: 1 });
     save();
     updateCounter(true);
-    const name = format === 'fourniture' ? supplyById[id].nom : byId[id].latin;
+    const name = isGoods(format) ? goodsById[id].nom : byId[id].latin;
     toast(`<b>${escapeHtml(name)}</b> est dans le colis.`);
     return true;
   }
@@ -453,7 +474,7 @@
 
   function sapOf(cart) {
     return cart.reduce((t, l) => {
-      if (l.format === 'fourniture') return t;
+      if (isGoods(l.format) || l.format === 'cadeau') return t;
       return t + linePrice(l) * l.qte * (byId[l.id].eclat ? 2 : 1);
     }, 0);
   }
@@ -467,7 +488,7 @@
       return;
     }
     if (!state.panier.length) {
-      mainBody = `<div class="caisse-vide"><p>Le colis est vide. Les tubes vous attendent sur les étagères.</p><button type="button" class="btn btn-creux" data-fermer>Retour aux armoires</button></div>`;
+      mainBody = `<div class="caisse-vide"><p>Le colis est vide. Les sachets vous attendent à la grainothèque.</p><button type="button" class="btn btn-creux" data-fermer>Retour à l'accueil</button></div>`;
     } else if (checkoutMode === 'commande') {
       mainBody = `<form class="commande" id="form-commande">
         <label for="c-nom">Nom<input id="c-nom" name="nom" autocomplete="name" required></label>
@@ -481,14 +502,14 @@
       </form>`;
     } else {
       mainBody = state.panier.map((l, i) => {
-        const isSupply = l.format === 'fourniture';
+        const isSupply = isGoods(l.format);
         const p = isSupply ? null : byId[l.id];
-        const max = isSupply ? 99 : stock(p) - inCart(l.id) + l.qte;
-        const underBell = isSupply ? `<span class="ligne-vis fourniture" aria-hidden="true">✦</span>` : `<span class="ligne-vis">${Drawing.tube(p, { sansEtiquette: true })}</span>`;
+        const max = isSupply ? 99 : (l.format === 'cadeau' ? 1 : stock(p) - inCart(l.id) + l.qte);
+        const underBell = isSupply ? `<span class="ligne-vis fourniture" aria-hidden="true">${l.format === 'graine' ? '❦' : '✦'}</span>` : `<span class="ligne-vis">${Drawing.tube(p, { sansEtiquette: true })}</span>`;
         const name = isSupply
-          ? `${escapeHtml(supplyById[l.id].nom)}<small>${escapeHtml(supplyById[l.id].detail)}</small>`
-          : `${nameHtml(p)}<small>${number(p)} · ${l.format === 'racinee' ? 'bouture racinée' : 'bouture en tube'}</small>`;
-        return `<div class="ligne">${underBell}<div class="ligne-nom">${name}</div><div class="ligne-droite"><span class="ligne-prix">${euros(linePrice(l) * l.qte)}</span><span class="qte"><button type="button" data-moins="${i}" aria-label="Retirer un">−</button><span>${l.qte}</span><button type="button" data-plus="${i}" aria-label="Ajouter un"${l.qte >= max ? ' disabled' : ''}>+</button></span></div></div>`;
+          ? `${escapeHtml(goodsById[l.id].nom)}<small>${escapeHtml(goodsById[l.id].detail)}</small>`
+          : `${nameHtml(p)}<small>${number(p)} · ${l.format === 'cadeau' ? 'tube offert' : (l.format === 'racinee' ? 'pièce de collection racinée' : 'pièce de collection en tube')}</small>`;
+        return `<div class="ligne">${underBell}<div class="ligne-nom">${name}</div><div class="ligne-droite"><span class="ligne-prix">${l.format === 'cadeau' ? 'offert' : euros(linePrice(l) * l.qte)}</span><span class="qte"><button type="button" data-moins="${i}" aria-label="Retirer un">−</button><span>${l.qte}</span><button type="button" data-plus="${i}" aria-label="Ajouter un"${l.qte >= max ? ' disabled' : ''}>+</button></span></div></div>`;
       }).join('');
     }
 
@@ -524,7 +545,7 @@
     const cabinetsBefore = A.map((_, i) => cabinetComplete(i));
     const fresh = [];
     for (const l of cart) {
-      if (l.format === 'fourniture') continue;
+      if (isGoods(l.format)) continue;
       if (!state.herbier[l.id]) fresh.push(byId[l.id]);
       state.herbier[l.id] = (state.herbier[l.id] || 0) + l.qte;
       state.pris[l.id] = (state.pris[l.id] || 0) + l.qte;
@@ -558,6 +579,10 @@
       if (!l) return;
       l.qte += queueToast ? 1 : -1;
       if (l.qte <= 0) state.panier.splice(state.panier.indexOf(l), 1);
+      if (!seedsInCart() && giftInCart()) {
+        state.panier = state.panier.filter((x) => x.format !== 'cadeau');
+        toast('Le tube offert part avec les graines : sans sachet, il est retiré du colis.');
+      }
       save(); updateCounter(); renderCheckout();
       return;
     }
@@ -679,7 +704,7 @@
         <td class="col-famille">${p.famille}</td>
         <td>${rarityHtml(p)}</td>
         <td class="col-stock${n ? '' : ' zero'}">${n ? n : 'épuisé'}</td>
-        <td class="col-prix">${euros(p.prix)}</td>
+        <td class="col-prix">${isGift(p) ? 'offert' : euros(p.prix)}</td>
       </tr>`;
     }
     $('#registre-corps').innerHTML = h;
@@ -777,15 +802,38 @@
     openView(l.dataset.vue || l.getAttribute('href').slice(1));
   });
 
+  // ---------- Seed library: sachets of medicinal plants (same plants as the Jardin de demain pharmacopoeia) ----------
+
+  function sachet(g) {
+    return `<svg viewBox="0 0 60 80" class="sachet-svg" aria-hidden="true" focusable="false"><path d="M6 8h48l-2 66H8Z" fill="#c9a574"/><path d="M6 8h48v8H6Z" fill="#a98450"/><path d="M8 11h44" stroke="#6a4a2a" stroke-width="1" stroke-dasharray="2 2"/><rect x="12" y="26" width="36" height="34" fill="#efe4c8"/><circle cx="30" cy="38" r="7" fill="${g.couleur}"/><path d="M30 45v10" stroke="#3a5a30" stroke-width="1.4"/><path d="M30 52c-5-1-6-5-4-8 4 1 5 4 4 8Z" fill="#4f7a3a"/><text x="30" y="68" text-anchor="middle" font-family="Special Elite, monospace" font-size="4.6" fill="#3a2a1a">SEMINA</text></svg>`;
+  }
+
+  function renderSeeds() {
+    $('#graines').innerHTML = GR.map((g) => `<article class="graine" style="--c:${g.couleur}">
+      <div class="graine-vis">${sachet(g)}</div>
+      <div class="graine-corps">
+        <h3>${escapeHtml(g.nom)} <small><i>${escapeHtml(g.latin)}</i></small></h3>
+        <p>${escapeHtml(g.usage)}</p>
+        <p class="graine-semis"><b>Culture</b> · ${escapeHtml(g.semis)}</p>
+        <p class="graine-prec"><b>Précautions</b> · ${escapeHtml(g.precautions)}</p>
+        <div class="graine-achat"><span>${escapeHtml(g.detail)} · <b>${euros(g.prix)}</b></span><button type="button" class="btn" data-graine="${g.id}">Ajouter au colis</button></div>
+      </div>
+    </article>`).join('');
+  }
+  $('#graines').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-graine]');
+    if (b) addToCart(b.dataset.graine, 'graine');
+  });
+
   // ---------- Opening statistics ----------
 
   function renderFigures() {
-    const tubes = S.reduce((t, p) => t + stock(p), 0);
-    const sparkles = S.filter((p) => p.eclat).length;
+    const gifts = S.filter(isGift).reduce((t, p) => t + stock(p), 0);
+    const pieces = S.filter((p) => !isGift(p)).length;
     $('#chiffres').innerHTML = [
-      [S.length, 'espèces'],
-      [tubes, 'tubes en stock'],
-      [sparkles, 'éclats'],
+      [GR.length, 'plantes en graines'],
+      [gifts, 'tubes à offrir'],
+      [pieces, 'pièces de collection'],
       [nextShipping(), 'prochain envoi']
     ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
   }
@@ -917,6 +965,7 @@
     renderRegistry();
     renderHerbarium();
     renderFigures();
+    renderSeeds();
     showLabel(null);
     updateCounter();
   }
