@@ -3,6 +3,13 @@
 (function () {
   'use strict';
 
+  // Data not loaded (script blocked or network cut): say so instead of leaving a blank cabinet
+  if (!window.ARMOIRES || !window.SPECIMENS || !window.TIROIR_SECRET || !window.FOURNITURES || !window.RARETES || !window.GRAINES || !window.Drawing) {
+    const host = document.querySelector('main') || document.body;
+    host.insertAdjacentHTML('afterbegin', '<div class="caisse-vide" role="alert"><p>Le cabinet ne s’est pas chargé. Vérifiez votre connexion, puis rechargez la page.</p><button type="button" class="btn btn-creux" onclick="location.reload()">Recharger la page</button></div>');
+    return;
+  }
+
   const A = window.ARMOIRES, S = window.SPECIMENS, SECRET_SPECIMENS = window.TIROIR_SECRET, F = window.FOURNITURES, R = window.RARETES;
   const ALL_SPECIMENS = S.concat(SECRET_SPECIMENS);
   const byId = Object.fromEntries(ALL_SPECIMENS.map((p) => [p.id, p]));
@@ -694,6 +701,9 @@
   function renderRegistry() {
     const lines = S.slice().sort((a, b) => (a[sortBy.cle] - b[sortBy.cle]) * sortBy.sens || a.n - b.n);
     let h = '', lastOne = null;
+    if (!lines.some(isMatch)) {
+      h += `<tr><td colspan="7"><div class="caisse-vide"><p>Aucun spécimen ne correspond à ce filtre.</p><button type="button" class="btn btn-creux" data-filtre-raz>Tout afficher</button></div></td></tr>`;
+    }
     for (const p of lines) {
       if (sortBy.cle === 'n' && p.armoire !== lastOne) {
         lastOne = p.armoire;
@@ -716,6 +726,9 @@
       else delete b.dataset.actif;
     });
   }
+  $('#registre-corps').addEventListener('click', (e) => {
+    if (e.target.closest('[data-filtre-raz]')) setFilter('tout');
+  });
   $('#registre-table thead').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tri]');
     if (!b) return;
