@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiroir introuvable · Archive Botanique</title>
+<meta name="description" content="Cette page n'existe pas dans l'Archive Botanique.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/ArchiveBotanique/assets/favicon.svg" type="image/svg+xml">
+<style>
+  /* Standalone error page: the cabinet's palette, its four neons, no external dependency. */
+  :root { color-scheme: dark; --nuit: #0c0b09; --laiton: #c9a35b; --parchemin: #e8dcc0; --texte: #ddd0b4; --doux: #a8977a;
+    --vert: #8fe8c0; --ambre: #f2c46b; --bleu: #8fc4f2; --prune: #d29af0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+    background: radial-gradient(ellipse at 50% 30%, #1c1810, var(--nuit) 70%); color: var(--texte);
+    font: 18px/1.6 "EB Garamond", Georgia, serif; }
+  main { max-width: 34rem; text-align: center; }
+  .neons { display: flex; justify-content: center; gap: 14px; margin-bottom: 28px; }
+  .neons i { width: 46px; height: 6px; border-radius: 3px; background: currentColor; box-shadow: 0 0 12px currentColor, 0 0 28px currentColor; }
+  .neons i:nth-child(1) { color: var(--vert); } .neons i:nth-child(2) { color: var(--ambre); }
+  .neons i:nth-child(3) { color: var(--bleu); } .neons i:nth-child(4) { color: var(--prune); opacity: .35; box-shadow: none; }
+  .etiquette { display: inline-block; padding: 4px 14px; background: var(--parchemin); color: #3a2a1a;
+    font-family: "Special Elite", "Courier New", monospace; letter-spacing: .1em; }
+  h1 { font-weight: 500; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.15; margin: 22px 0 12px; color: var(--parchemin); }
+  p { color: var(--doux); margin: 0 0 28px; }
+  a { display: inline-block; padding: 12px 22px; border: 1px solid var(--laiton); color: var(--laiton); text-decoration: none; }
+  a:hover, a:focus-visible { background: var(--laiton); color: var(--nuit); outline: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="neons" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <span class="etiquette">N°404</span>
+  <h1>Ce tiroir n'existe pas.</h1>
+  <p>Le spécimen cherché n'est rangé dans aucune armoire. Il a peut-être changé d'étagère.</p>
+  <a href="/ArchiveBotanique/">Retour au cabinet</a>
+</main>
+</body>
+</html>
