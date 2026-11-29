@@ -1,3 +1,8 @@
+/* Self-hosted fonts (SIL Open Font License, from Google Fonts, latin subset): used by the SVG labels only. */
+@font-face { font-family: "IM Fell English"; src: url("../assets/fonts/im-fell-english.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url("../assets/fonts/im-fell-english-sc.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url("../assets/fonts/special-elite.woff2") format("woff2"); font-display: swap; }
+
 /* Archive Botanique
    An archive room at night: dark panelling, brass, parchment, cabinet neons.
    The cabinet is the stage; everything else steps back around it. */
@@ -337,6 +342,19 @@ button { font: inherit; color: inherit; }
   font-variant-numeric: tabular-nums;
 }
 .seve svg { width: 12px; height: 15px; color: var(--seve-claire); }
+
+.btn-langue {
+  min-width: 44px; min-height: 32px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--rond);
+  background: var(--btn-doux);
+  color: var(--laiton-clair);
+  font-family: var(--f-etiq);
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+.btn-langue:hover { background: var(--btn-doux-survol); }
 
 .btn-caisse {
   display: inline-flex;
@@ -1241,6 +1259,15 @@ dialog.vue .registre, dialog.vue .herbier { border-top: 0; padding-block: 30px 5
 .pied { border-top: 1px solid var(--laiton-overlay-25); padding-block: 26px 40px; }
 .pied-in { display: grid; gap: 8px; font-size: var(--fs-base); color: var(--texte-doux); }
 .pied-note { font-family: var(--f-etiq); font-size: var(--fs-small); }
+.pied-liens a { color: var(--laiton-clair); }
+
+/* Privacy page: plain reading column */
+.texte-page { padding-block: 40px 56px; }
+.texte-page h1 { font-family: var(--f-latin); font-size: var(--fs-large); color: var(--parchemin); margin-bottom: 18px; }
+.texte-page h2 { font-family: var(--f-latin); font-size: var(--fs-base); color: var(--laiton-clair); margin: 26px 0 8px; }
+.texte-page p, .texte-page li { color: var(--texte-doux); font-size: var(--fs-base); max-width: 70ch; margin-bottom: 8px; }
+.texte-page ul { padding-left: 1.2em; }
+.texte-page a { color: var(--laiton-clair); }
 
 /* ---------- Dialogs ---------- */
 dialog { padding: 0; border: 0; color: inherit; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); }
@@ -1585,6 +1612,12 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
   .tiroir span { font-size: var(--fs-large); }
   .badge-epuise { font-size: var(--fs-base); }
 }
+
+/* ambient loops (sparkles, light beam, iridescence) wait until the page has settled (js/archive.js adds
+   html.vivant after load): started at once, they cost seconds of main thread on a phone during the first paint */
+html:not(.vivant) .paillettes i, html:not(.vivant) .faisceau, html:not(.vivant) .scintille,
+html:not(.vivant) .marque-eclat, html:not(.vivant) .tube.eclat, html:not(.vivant) .cloche-btn.eclat,
+html:not(.vivant) .eclat::after, html:not(.vivant) .halo { animation: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
