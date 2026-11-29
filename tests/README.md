@@ -5,8 +5,14 @@ Smoke tests that verify the app structure and basic functionality.
 ## Running tests
 
 ```bash
-node tests/smoke.mjs
+npm test
 ```
+
+## Files
+
+- `smoke.mjs`: structure and theme compliance.
+- `data.mjs`: scripts parse, catalogue integrity (unique ids, images, prices, care values), `Drawing` output.
+- `links.mjs`: local `src`/`href` resolve, anchors exist, page basics. `lib.mjs`: shared harness.
 
 ## What is tested
 
