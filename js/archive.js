@@ -1,4 +1,5 @@
 // Archive Botanique: cabinets, sheets, checkout and herbarium.
+/* global Drawing */
 (function () {
   'use strict';
 
@@ -204,7 +205,7 @@
     return new Promise((endAt) => {
       const ready = () => {
         if (token !== change) return endAt();
-        imgEl.src = a.image;
+        setImage(imgEl, a);
         imgEl.alt = a.alt;
         applyNeon();
         renderCabinet();
@@ -228,7 +229,7 @@
       let loaded = false, awaited = false;
       const tryReady = () => { if (loaded && awaited) ready(); };
       preload.onload = preload.onerror = () => { loaded = true; tryReady(); };
-      preload.src = a.image;
+      setImage(preload, a);
       setTimeout(() => { awaited = true; tryReady(); }, 230);
     });
   }
@@ -987,11 +988,17 @@
   };
   window.archiveCloseDrawer = closeDrawer;
   window.archiveOpenCheckout = openCheckout;
+  // the cabinet photo in two widths: 750 px for phones, 1400 px beyond
+  const SIZES = '(min-width: 760px) 640px, 100vw';
+  const SMALL = '-750';
+  const srcsetOf = (a) => `${a.image.replace(/\.webp$/, SMALL + '.webp')} 750w, ${a.image} 1400w`;
+  const setImage = (el, a) => { el.sizes = SIZES; el.srcset = srcsetOf(a); el.src = a.image; };
+
   window.archiveCloseCheckout = closeCheckout;
 
   // ---------- Start ----------
 
-  imgEl.src = A[state.armoire].image;
+  setImage(imgEl, A[state.armoire]);
   imgEl.alt = A[state.armoire].alt;
   applyNeon();
   renderFilters();
@@ -1007,5 +1014,7 @@
 
   // Preload other cabinet images once the page has settled, so they do not compete with the first paint
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
-  window.addEventListener('load', () => setTimeout(() => idle(() => A.forEach((a) => { const i = new Image(); i.src = a.image; })), 3000));
+  window.addEventListener('load', () => setTimeout(() => idle(() => A.forEach((a) => setImage(new Image(), a))), 3000));
+  // ambient loops start once the page has settled (see html.vivant in css/archive.css)
+  window.addEventListener('load', () => setTimeout(() => idle(() => document.documentElement.classList.add('vivant')), 2500));
 })();
