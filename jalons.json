@@ -79,7 +79,7 @@
       "id": "auto-git",
       "texte": "N0 · dépôt git propre (rien en attente de commit)",
       "pour": "git",
-      "preuve": "1 fichier(s) non commité(s)",
+      "preuve": "6 fichier(s) non commité(s)",
       "fait": false,
       "auto": true,
       "fait_le": "2026-11-28T13:59:48.013Z"
@@ -107,12 +107,13 @@
       "texte": "N1 · chaque page s'ouvre sans erreur JS ni ressource en erreur",
       "pour": "console",
       "preuve": "1 erreur(s), ex. index.html : Unexpected identifier 's' (dernier passage)",
-      "fait": false,
-      "auto": true
+      "fait": true,
+      "auto": true,
+      "fait_le": "2026-11-29T04:06:25.373Z"
     }
   ],
   "etat": {
-    "date": "2026-11-29T03:26:52.471Z",
+    "date": "2026-11-29T04:06:25.373Z",
     "niveau": null,
     "prochain": "N0",
     "bloque": [
@@ -122,7 +123,7 @@
     "criteres": {
       "git": {
         "ok": false,
-        "preuve": "1 fichier(s) non commité(s)",
+        "preuve": "6 fichier(s) non commité(s)",
         "niveau": "N0",
         "texte": "dépôt git propre (rien en attente de commit)",
         "type": "auto"
@@ -136,7 +137,7 @@
       },
       "readme": {
         "ok": true,
-        "preuve": "1676 caractères",
+        "preuve": "1901 caractères",
         "niveau": "N0",
         "texte": "README : ce que c'est, comment le lancer (≥ 300 caractères)",
         "type": "auto"
@@ -150,21 +151,21 @@
       },
       "liens": {
         "ok": true,
-        "preuve": "14 références",
+        "preuve": "15 références",
         "niveau": "N1",
         "texte": "tout ce qui est cité existe (tools/liens.mjs)",
         "type": "auto"
       },
       "console": {
-        "ok": false,
-        "preuve": "1 erreur(s), ex. index.html : Unexpected identifier 's' (dernier passage)",
+        "ok": true,
+        "preuve": "1 page(s) sans erreur",
         "niveau": "N1",
         "texte": "chaque page s'ouvre sans erreur JS ni ressource en erreur",
         "type": "auto"
       },
       "mobile": {
         "ok": true,
-        "preuve": "1 page(s) à 375 px (dernier passage)",
+        "preuve": "1 page(s) à 375 px",
         "niveau": "N1",
         "texte": "aucune page plus large que 375 px",
         "type": "auto"
