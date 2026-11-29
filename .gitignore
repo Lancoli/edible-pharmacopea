@@ -45,3 +45,7 @@ supabase.json
 
 # sauvegardes locales avant retouche
 *.avant-*
+
+# Windows: "> nul" from a POSIX shell writes a file
+nul
+NUL
