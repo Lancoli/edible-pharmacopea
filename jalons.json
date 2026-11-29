@@ -1,6 +1,7 @@
 {
   "projet": "ArchiveBotanique",
   "but": "Une vraie boutique de boutures en tube : commander et payer en ligne.",
+  "test": "tests/e2e.mjs",
   "cibles": [
     {
       "id": "paiement",
@@ -64,7 +65,7 @@
       "preuve": "1 commit(s) non poussé(s)",
       "fait": true,
       "auto": true,
-      "fait_le": "2026-11-29T05:16:01.223Z"
+      "fait_le": "2026-11-29T07:09:07.870Z"
     },
     {
       "id": "auto-readme",
@@ -79,10 +80,10 @@
       "id": "auto-git",
       "texte": "N0 · dépôt git propre (rien en attente de commit)",
       "pour": "git",
-      "preuve": "5 fichier(s) non commité(s)",
+      "preuve": "18 fichier(s) non commité(s)",
       "fait": false,
       "auto": true,
-      "fait_le": "2026-11-29T05:07:08.402Z"
+      "fait_le": "2026-11-29T06:12:14.713Z"
     },
     {
       "id": "auto-licence",
@@ -115,8 +116,8 @@
       "id": "auto-meta",
       "texte": "N2 · lang, title, description, viewport, favicon, og:image sur chaque page",
       "pour": "meta",
-      "preuve": "1/1 page(s) incomplète(s) — index.html : favicon",
-      "fait": true,
+      "preuve": "1/2 page(s) incomplète(s) — confidentialite.html : description",
+      "fait": false,
       "auto": true,
       "fait_le": "2026-11-29T05:10:34.129Z"
     },
@@ -143,8 +144,9 @@
       "texte": "N2 · Lighthouse : perf ≥ 80, bonnes pratiques ≥ 90, SEO ≥ 90",
       "pour": "lighthouse",
       "preuve": "mobile : perf 78, bonnes pratiques 100, SEO 100",
-      "fait": false,
-      "auto": true
+      "fait": true,
+      "auto": true,
+      "fait_le": "2026-11-29T06:12:14.713Z"
     },
     {
       "id": "auto-a11y",
@@ -157,11 +159,11 @@
     }
   ],
   "etat": {
-    "date": "2026-11-29T05:24:26.309Z",
+    "date": "2026-11-29T07:16:42.292Z",
     "niveau": "N1",
     "prochain": "N2",
     "bloque": [
-      "lighthouse",
+      "meta",
       "mentions",
       "en-ligne"
     ],
@@ -169,7 +171,7 @@
     "criteres": {
       "git": {
         "ok": false,
-        "preuve": "5 fichier(s) non commité(s)",
+        "preuve": "18 fichier(s) non commité(s)",
         "niveau": "N0",
         "texte": "dépôt git propre (rien en attente de commit)",
         "type": "avert"
@@ -183,7 +185,7 @@
       },
       "readme": {
         "ok": true,
-        "preuve": "1901 caractères",
+        "preuve": "1899 caractères",
         "niveau": "N0",
         "texte": "README : ce que c'est, comment le lancer (≥ 300 caractères)",
         "type": "auto"
@@ -197,28 +199,28 @@
       },
       "liens": {
         "ok": true,
-        "preuve": "16 références",
+        "preuve": "29 références",
         "niveau": "N1",
         "texte": "tout ce qui est cité existe (tools/liens.mjs)",
         "type": "auto"
       },
       "console": {
         "ok": true,
-        "preuve": "1 page(s) sans erreur",
+        "preuve": "1 page(s) sans erreur (dernier passage)",
         "niveau": "N1",
         "texte": "chaque page s'ouvre sans erreur JS ni ressource en erreur",
         "type": "auto"
       },
       "mobile": {
         "ok": true,
-        "preuve": "1 page(s) à 375 px",
+        "preuve": "1 page(s) à 375 px (dernier passage)",
         "niveau": "N1",
         "texte": "aucune page plus large que 375 px",
         "type": "auto"
       },
       "remplissage": {
         "ok": true,
-        "preuve": "1 page(s)",
+        "preuve": "2 page(s)",
         "niveau": "N1",
         "texte": "pas de texte provisoire visible (lorem, TODO, à compléter)",
         "type": "auto"
@@ -238,8 +240,8 @@
         "type": "auto"
       },
       "meta": {
-        "ok": true,
-        "preuve": "1 page(s) complètes",
+        "ok": false,
+        "preuve": "1/2 page(s) incomplète(s) — confidentialite.html : description",
         "niveau": "N2",
         "texte": "lang, title, description, viewport, favicon, og:image sur chaque page",
         "type": "auto"
@@ -266,15 +268,15 @@
         "type": "auto"
       },
       "lighthouse": {
-        "ok": false,
-        "preuve": "mobile : perf 78, bonnes pratiques 100, SEO 100",
+        "ok": true,
+        "preuve": "mobile : perf 84, bonnes pratiques 100, SEO 100 (dernier passage)",
         "niveau": "N2",
         "texte": "Lighthouse : perf ≥ 80, bonnes pratiques ≥ 90, SEO ≥ 90",
         "type": "auto"
       },
       "a11y": {
         "ok": true,
-        "preuve": "1 page(s) à 375 px, 0 violation grave",
+        "preuve": "1 page(s) à 375 px, 0 violation grave (dernier passage)",
         "niveau": "N2",
         "texte": "axe-core : 0 violation serious ou critical",
         "type": "auto"
@@ -294,46 +296,81 @@
         "type": "auto"
       },
       "e2e": {
-        "ok": null,
-        "preuve": "scenario to write (\"test\" field in milestones.json)",
+        "ok": true,
+        "preuve": "tests/e2e.mjs : parcours critique : cabinet, langue, graines, tube offert, colis scellé, herbier, confidentialité (CSP active, console propre)",
         "niveau": "N3",
         "texte": "le parcours critique passe de bout en bout",
         "type": "auto"
       },
       "audience": {
-        "ok": null,
-        "preuve": "à valider par toi",
+        "ok": false,
+        "preuve": "js/analytics.js : chargeur prêt, id du site vide",
         "niveau": "N3",
-        "texte": "mesure d'audience respectueuse branchée",
-        "type": "humain"
+        "texte": "mesure d'audience respectueuse branchée (Umami/Plausible, Do Not Track)",
+        "type": "auto"
       },
       "surveillance": {
-        "ok": null,
-        "preuve": "à valider par toi",
+        "ok": true,
+        "preuve": "sonde décrite dans docs/OPERATIONS.md",
         "niveau": "N3",
-        "texte": "on est prévenu si le site tombe",
-        "type": "humain"
+        "texte": "on est prévenu si le site tombe (sonde décrite, /health pour un serveur)",
+        "type": "auto"
       },
       "securite": {
-        "ok": null,
-        "preuve": "à valider par toi",
+        "ok": true,
+        "preuve": "nginx /ArchiveBotanique/ : CSP, HSTS, nosniff, Referrer-Policy · aucune dépendance de production",
         "niveau": "N3",
-        "texte": "en-têtes de sécurité (CSP, HSTS), dépendances sans faille connue",
-        "type": "humain"
+        "texte": "CSP sans unsafe-inline, HSTS, nosniff, Referrer-Policy ; npm audit 0 haute",
+        "type": "auto"
       },
       "rgpd": {
-        "ok": null,
-        "preuve": "à valider par toi",
+        "ok": true,
+        "preuve": "docs/RGPD.md, 0 traqueur tiers sur 10 fichier(s)",
         "niveau": "N3",
-        "texte": "RGPD : consentement, données personnelles listées, droit d’effacement",
-        "type": "humain"
+        "texte": "RGPD : données listées, effacement, 0 traqueur tiers, formulaires liés à la confidentialité",
+        "type": "auto"
       },
       "sauvegarde": {
-        "ok": null,
-        "preuve": "à valider par toi",
+        "ok": true,
+        "preuve": "aucune donnée hors git",
         "niveau": "N3",
-        "texte": "données sauvegardées, restauration testée",
-        "type": "humain"
+        "texte": "données hors git : script de sauvegarde, restauration décrite",
+        "type": "auto"
+      },
+      "tests": {
+        "ok": true,
+        "preuve": "npm test : vert — ✓ link tests passed (dernier passage)",
+        "niveau": "N3",
+        "texte": "la suite de tests du projet passe",
+        "type": "auto"
+      },
+      "ci": {
+        "ok": null,
+        "preuve": "quality.yml présent ; gh absent, dernier passage non lu",
+        "niveau": "N3",
+        "texte": "GitHub Actions lance les tests à chaque push, dernier passage vert",
+        "type": "auto"
+      },
+      "perf-budget": {
+        "ok": false,
+        "preuve": "mobile : perf 84, accessibilité 100 (dernier passage)",
+        "niveau": "N3",
+        "texte": "Lighthouse mobile : perf ≥ 90, accessibilité ≥ 95",
+        "type": "auto"
+      },
+      "i18n": {
+        "ok": true,
+        "preuve": "70 clés, fr = en",
+        "niveau": "N3",
+        "texte": "textes visiteur en français et en anglais (mêmes clés)",
+        "type": "auto"
+      },
+      "release": {
+        "ok": true,
+        "preuve": "v0.1.0, entrée dans CHANGELOG.md",
+        "niveau": "N3",
+        "texte": "dernière étiquette vX.Y.Z décrite dans CHANGELOG.md",
+        "type": "auto"
       },
       "paiement": {
         "ok": null,
