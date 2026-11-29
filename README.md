@@ -6,7 +6,7 @@
 
 A seed library of medicinal plants (pharmacopoeia, consistent with JardinDeDemain) plus a collector's cabinet of cuttings in tubes ("Botanical Archive", in four neons). Cuttings are no longer sold as such: common ones are gifts slipped into a seed order, rare ones (rarity 4-5) are collector's pieces.
 Today a showcase: payment is not wired. Goal: a real shop, with payment and terms of sale (level N3).
-The interface is French; its move to `i18n/` (fr default, en) is the next language step.
+The interface is French by default with an English version: texts live in `i18n/fr.json` and `i18n/en.json` (`js/i18n.js`, EN/FR switch in `js/lang-switch.js`). The data globals (`window.ARMOIRES`, `SPECIMENS`…) and their keys stay French.
 
 ## Run
 
@@ -15,6 +15,17 @@ Static site, no build step.
 - **With the whole portfolio**: `lancer.cmd` at the portfolio root, then http://localhost:4101/ArchiveBotanique/
 - **In Docker** (as online): `lancer docker`, then http://localhost:8080/ArchiveBotanique/
 - **Alone**: any static server opened in this folder (paths are relative).
+
+## Layout
+
+- Pages: `index.html` (cabinet, herbarium, parcel), `confidentialite.html`, `404.html`.
+- `css/archive.css`, `js/` (`archive.js` app, `specimens.js` data, `drawing.js` tube drawings, `route.js` URL state, `i18n.js`, `lang-switch.js`, `analytics.js`), `assets/`, `i18n/`, `retours/` (shared feedback widget copy, do not edit).
+- `*.avant-27-30` files are old backups, never served; to be moved to `_archive/`.
+- Visitors' cart and herbarium live in `localStorage` under `archive-botanique-v1`.
+
+## Tests
+
+`npm test` runs `tests/smoke.mjs`, `tests/data.mjs` and `tests/links.mjs` (see `tests/README.md`); `tests/e2e.mjs` is the end-to-end test referenced by `jalons.json`.
 
 ## Tools
 
