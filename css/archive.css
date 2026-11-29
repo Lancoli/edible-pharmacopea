@@ -194,6 +194,8 @@
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   /* paper grain: lighter, brown-tinted */
   --grain-papier: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .12  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* wood fibres: noise stretched along the grain, blended over a gradient (reusable via .texture-bois) */
+  --grain-bois: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9  0 0 0 0 .7  0 0 0 0 .45  0 0 0 1.1 -.2'/></filter><rect width='100%' height='100%' filter='url(%23w)'/></svg>");
 }
 
 * { box-sizing: border-box; }
@@ -334,7 +336,8 @@ button { font: inherit; color: inherit; }
   gap: 8px;
   padding: 7px 14px;
   border: 1px solid var(--laiton);
-  background: linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-fonce-bas));
+  background: var(--grain-bois), linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-fonce-bas));
+  background-blend-mode: soft-light, normal;
   color: var(--laiton-clair);
   font-family: var(--f-titre);
   font-size: var(--fs-base);
@@ -597,7 +600,8 @@ button { font: inherit; color: inherit; }
 .ratelier .rail, .ratelier .socle, .ratelier .pied { position: absolute; display: block; }
 .ratelier .socle {
   left: 0; right: 0; bottom: 0; height: 14%;
-  background: linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-haut));
+  background: var(--grain-bois), linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-haut));
+  background-blend-mode: soft-light, normal;
   z-index: 1;
 }
 .ratelier .rail {
@@ -912,7 +916,8 @@ button { font: inherit; color: inherit; }
   margin-top: 40px;
   padding: 60px 22px 60px;
   /* the top: dark grained wood */
-  background: linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-fonce-bas));
+  background: var(--grain-bois), linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-fonce-bas));
+  background-blend-mode: soft-light, normal;
   box-shadow: inset 0 1px 0 var(--jaune-glow-25), var(--shadow-wide);
 }
 .table .fermer { position: absolute; top: 10px; right: 10px; z-index: 2; }
@@ -1269,7 +1274,8 @@ dialog::backdrop { background: var(--nuit-overlay-78); backdrop-filter: blur(3px
   position: absolute;
   left: 8%; right: 8%; bottom: 38px;
   height: 22px;
-  background: linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-bas));
+  background: var(--grain-bois), linear-gradient(180deg, var(--gradient-bois-haut), var(--gradient-bois-bas));
+  background-blend-mode: soft-light, normal;
   box-shadow: var(--shadow-layered);
 }
 .visionneuse .grand-tube { position: relative; z-index: 1; width: min(130px, 30%); aspect-ratio: 60 / 216; margin-bottom: 16px; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--neon) 45%, transparent)); }
