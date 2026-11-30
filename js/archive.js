@@ -122,6 +122,14 @@
     }
   }
 
+  // A link (address hash) that points to nothing: say so, drop the dead parameter, stay usable. Returns false.
+  function unknownLink(message, fallback) {
+    toast(message);
+    if (window.archiveRoute) ['fiche', 'vue', 'tiroir'].forEach((k) => window.archiveRoute.clear(k));
+    if (fallback) fallback();
+    return false;
+  }
+
   function toast(html) {
     const t = document.createElement('div');
     t.className = 'toast';
@@ -199,6 +207,7 @@
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
   let change = 0;
   function switchCabinet(i, { instant = false, direction = 0 } = {}) {
+    if (!(Number.isInteger(i) && i >= 0 && i < A.length)) return unknownLink('Cette armoire n’existe pas : voici la première.', () => switchCabinet(0, { instant: true }));
     if (i === state.armoire && !instant) return Promise.resolve();
     if (!direction) direction = i > state.armoire ? 1 : -1;
     state.armoire = i;
@@ -341,7 +350,7 @@
 
   function openSheet(id) {
     const p = byId[id];
-    if (!p) return;
+    if (!p) return unknownLink('Cette fiche n’existe pas dans l’archive. Elle a peut-être changé de tiroir.');
     currentSheet = p;
     if (window.archiveRoute) window.archiveRoute.set('fiche', id);
     const neon = p.secret ? '#ead08f' : A[p.armoire].neon;
@@ -792,10 +801,11 @@
 
   function openView(name) {
     const v = $(`#vue-${name}`);
-    if (!v) return;
+    if (!v) return unknownLink('Cette page du cabinet n’existe pas.');
     if (!v.open) v.showModal();
     v.scrollTop = 0;
     if (window.archiveRoute) window.archiveRoute.set('vue', name);
+    return true;
   }
 
   function closeView(name) {
@@ -998,6 +1008,8 @@
     if (name === 'fournitures') suppliesDrawer();
     else if (name === 'collection') collectionDrawer();
     else if (name === 'quarantaine') quarantineDrawer();
+    else return unknownLink('Ce tiroir n’existe pas.');
+    return true;
   };
   window.archiveCloseDrawer = closeDrawer;
   window.archiveOpenCheckout = openCheckout;

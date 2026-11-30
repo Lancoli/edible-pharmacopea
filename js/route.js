@@ -41,8 +41,8 @@
     // armoire
     const cabinetIndex = params.armoire ? parseInt(params.armoire, 10) : null;
     if (cabinetIndex !== null && cabinetIndex !== route.armoire && window.archiveSwitchCabinet) {
-      window.archiveSwitchCabinet(cabinetIndex, { instant });
-      route.armoire = cabinetIndex;
+      const done = window.archiveSwitchCabinet(cabinetIndex, { instant });
+      route.armoire = done === false ? 0 : cabinetIndex; // invalid index: the cabinet fell back to the first
     }
 
     // filtre
@@ -72,16 +72,16 @@
 
     // Open dialogs
     if (params.fiche && params.fiche !== route.fiche && window.archiveOpenSheet) {
-      window.archiveOpenSheet(params.fiche);
-      route.fiche = params.fiche;
+      // false = the link pointed to nothing: keep the route clean
+      route.fiche = window.archiveOpenSheet(params.fiche) === false ? null : params.fiche;
     }
     if (params.vue && params.vue !== route.vue && window.archiveOpenView) {
-      window.archiveOpenView(params.vue);
-      route.vue = params.vue;
+      // false = the link pointed to nothing: keep the route clean
+      route.vue = window.archiveOpenView(params.vue) === false ? null : params.vue;
     }
     if (params.tiroir && params.tiroir !== route.tiroir && window.archiveOpenDrawer) {
-      window.archiveOpenDrawer(params.tiroir);
-      route.tiroir = params.tiroir;
+      // false = the link pointed to nothing: keep the route clean
+      route.tiroir = window.archiveOpenDrawer(params.tiroir) === false ? null : params.tiroir;
     }
     if (params.caisse && !route.caisse && window.archiveOpenCheckout) {
       window.archiveOpenCheckout();
