@@ -12,6 +12,7 @@ npm test
 
 - `smoke.mjs`: structure and theme compliance.
 - `data.mjs`: scripts parse, catalogue integrity (unique ids, images, prices, care values), `Drawing` output.
+- `i18n.mjs`: fr/en dictionaries share the same keys and placeholders; every `data-i18n` key used by a page exists.
 - `links.mjs`: local `src`/`href` resolve, anchors exist, page basics. `lib.mjs`: shared harness.
 
 ## What is tested

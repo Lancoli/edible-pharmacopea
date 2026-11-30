@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node tests/smoke.mjs && node tests/data.mjs && node tests/links.mjs"
+    "test": "node tests/smoke.mjs && node tests/data.mjs && node tests/links.mjs && node tests/i18n.mjs"
   },
   "description": "Archive Botanique - collector's cabinet of botanical cuttings",
   "author": "David Lancoli",
