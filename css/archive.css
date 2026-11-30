@@ -27,7 +27,7 @@
   --r5: hsl(48, 85%, 72%);
   --h-bandeau: 61px;
   /* buttons: one family, rounded, no border; brass gradient for actions, a soft tinted glass for the rest */
-  --btn-plein: linear-gradient(160deg, var(--laiton-clair) 0%, var(--laiton) 55%, hsl(var(--hue), 45%, 46%) 100%);
+  --btn-plein: linear-gradient(160deg, var(--laiton-clair) 0%, var(--laiton) 55%, hsl(var(--hue), 45%, 52%) 100%);
   --btn-doux: linear-gradient(160deg, hsla(var(--hue), 55%, 75%, .2) 0%, hsla(var(--hue), 45%, 58%, .08) 100%);
   --btn-doux-survol: linear-gradient(160deg, hsla(var(--hue), 55%, 75%, .32) 0%, hsla(var(--hue), 45%, 58%, .16) 100%);
   --rond: 999px; /* pill: buttons, chips, counters */
@@ -766,7 +766,7 @@ button { font: inherit; color: inherit; }
   position: absolute;
   translate: -50% 0;
   padding: .35cqw .9cqw;
-  background: linear-gradient(180deg, var(--gradient-verre-haut), var(--gradient-metal-bas));
+  background: linear-gradient(180deg, var(--gradient-verre-haut), var(--laiton-pale));
   color: var(--encre);
   font-family: var(--f-texte);
   font-size: .95cqw;
