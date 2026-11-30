@@ -1,21 +1,21 @@
 {
  "app": "ArchiveBotanique",
- "date": "2026-11-27",
+ "date": "2026-11-30",
  "mesures": {
   "fichiers": 1,
-  "lignes": 1574,
+  "lignes": 1603,
   "hexHorsRoot": 0,
   "couleursDistinctes": 0,
   "rgbaEnDur": 0,
-  "tailles": 11,
+  "tailles": 4,
   "interlettrages": 6,
   "polygones": 2,
-  "ombres": 28,
-  "transitions": 14,
+  "ombres": 21,
+  "transitions": 12,
   "couches": 7,
-  "arrondis": 9,
+  "arrondis": 0,
   "survolQuiBouge": 0,
-  "important": 1,
+  "important": 2,
   "surcouches": 1
  }
 }
