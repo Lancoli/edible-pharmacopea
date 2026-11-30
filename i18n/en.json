@@ -73,5 +73,20 @@
   "notfound.description": "This page does not exist in the Archive Botanique.",
   "notfound.heading": "This drawer does not exist.",
   "notfound.text": "The specimen you are looking for is not filed in any cabinet. It may have moved to another shelf.",
-  "notfound.back": "Back to the cabinet"
+  "notfound.back": "Back to the cabinet",
+  "privacy.title": "Privacy · Archive Botanique",
+  "privacy.description": "What the Archive Botanique keeps about you: the parcel and herbarium in your browser, anonymous audience measurement, nothing else.",
+  "privacy.back": "← Back to the cabinet",
+  "privacy.heading": "Privacy",
+  "privacy.intro": "The Archive Botanique is a prototype: no payment, no account, no e-mail sent. Here is everything it keeps.",
+  "privacy.browser.heading": "In your browser",
+  "privacy.browser.storage": "Your parcel, your herbarium, the sap earned, the open cabinet, the state of the neons and the reminders requested, under the key <code>archive-botanique-v1</code> (local storage). Nothing is sent to a server.",
+  "privacy.browser.lang": "Your language choice (key <code>lang</code>).",
+  "privacy.browser.forms": "The order form and the reminder form transmit nothing: name, address and e-mail are neither sent nor saved.",
+  "privacy.audience.heading": "Audience measurement",
+  "privacy.audience.text": "An anonymous measurement (Umami, hosted on the same server as the site) may count page views: no cookie, nothing stored on your device, and nothing is sent if your browser asks for “Do Not Track” or “Global Privacy Control”.",
+  "privacy.erase.heading": "Erase your data",
+  "privacy.erase.text": "Everything is on your side: clear the site's data in your browser settings and the parcel and herbarium disappear. For any question, write via the <a href=\"../Lancoli/contact.html\">contact page</a>.",
+  "privacy.third.heading": "Third parties",
+  "privacy.third.text": "No font, script or image comes from another domain."
 }

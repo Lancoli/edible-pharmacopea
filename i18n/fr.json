@@ -73,5 +73,20 @@
   "notfound.description": "Cette page n'existe pas dans l'Archive Botanique.",
   "notfound.heading": "Ce tiroir n'existe pas.",
   "notfound.text": "Le spécimen cherché n'est rangé dans aucune armoire. Il a peut-être changé d'étagère.",
-  "notfound.back": "Retour au cabinet"
+  "notfound.back": "Retour au cabinet",
+  "privacy.title": "Confidentialité · Archive Botanique",
+  "privacy.description": "Ce que l'Archive Botanique garde de vous : le colis et l'herbier dans votre navigateur, une mesure d'audience anonyme, rien d'autre.",
+  "privacy.back": "← Retour au cabinet",
+  "privacy.heading": "Confidentialité",
+  "privacy.intro": "L'Archive Botanique est un prototype : aucun paiement, aucun compte, aucun e-mail envoyé. Voici tout ce qu'elle garde.",
+  "privacy.browser.heading": "Dans votre navigateur",
+  "privacy.browser.storage": "Votre colis, votre herbier, la sève gagnée, l'armoire ouverte, l'état des néons et les rappels demandés, sous la clé <code>archive-botanique-v1</code> (stockage local). Rien n'est envoyé à un serveur.",
+  "privacy.browser.lang": "Votre choix de langue (clé <code>lang</code>).",
+  "privacy.browser.forms": "Le formulaire de commande et celui du rappel ne transmettent rien : nom, adresse et e-mail ne sont ni envoyés ni enregistrés.",
+  "privacy.audience.heading": "Mesure d'audience",
+  "privacy.audience.text": "Une mesure anonyme (Umami, hébergé sur le même serveur que le site) peut compter les pages vues : sans cookie, sans rien stocker chez vous, et rien n'est envoyé si votre navigateur demande « Do Not Track » ou « Global Privacy Control ».",
+  "privacy.erase.heading": "Effacer vos données",
+  "privacy.erase.text": "Tout est chez vous : effacez les données du site dans les réglages de votre navigateur, et le colis comme l'herbier disparaissent. Pour toute question, écrivez via la <a href=\"../Lancoli/contact.html\">page contact</a>.",
+  "privacy.third.heading": "Tiers",
+  "privacy.third.text": "Aucune police, aucun script ni aucune image ne vient d'un autre domaine."
 }
