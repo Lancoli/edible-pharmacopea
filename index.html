@@ -16,6 +16,7 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"Archive Botanique","url":"https://lancoli.com/archive-botanique/","inLanguage":"fr","description":"Une grainothèque de plantes de la pharmacopée, et un cabinet de boutures rares en tube, offertes ou réservées aux collectionneurs.","image":"https://lancoli.com/archive-botanique/assets/img/cabinet-green.webp"}
 </script>
 <link rel="preload" as="image" href="assets/img/cabinet-green.webp" imagesrcset="assets/img/cabinet-green-750.webp 750w, assets/img/cabinet-green.webp 1400w" imagesizes="(min-width: 760px) 640px, 100vw" type="image/webp" fetchpriority="high">
+<link rel="preload" as="fetch" href="i18n/fr.json" crossorigin>
 <link rel="stylesheet" href="css/archive.css">
 </head>
 <body>
@@ -240,7 +241,7 @@
 <dialog class="tiroir-dialog" id="tiroir" aria-labelledby="tiroir-titre"></dialog>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-<script src="js/i18n.js"></script>
+<script src="js/i18n.js" defer></script>
 <script src="js/lang-switch.js" defer></script>
 <script src="js/analytics.js" defer></script>
 <script src="js/specimens.js" defer></script>
