@@ -20,7 +20,7 @@ Static site, no build step.
 
 - Pages: `index.html` (cabinet, herbarium, parcel), `confidentialite.html`, `404.html`.
 - `css/archive.css`, `js/` (`archive.js` app, `specimens.js` data, `drawing.js` tube drawings, `route.js` URL state, `i18n.js`, `lang-switch.js`, `analytics.js`), `assets/`, `i18n/`, `retours/` (shared feedback widget copy, do not edit).
-- `*.avant-27-30` files are old backups, never served; to be moved to `_archive/`.
+- `*.avant-27-30` files are old backups, never served; they now live in `_archive/` (untracked, not served).
 - Visitors' cart and herbarium live in `localStorage` under `archive-botanique-v1`.
 
 ## Tests
