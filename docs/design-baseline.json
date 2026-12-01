@@ -1,13 +1,13 @@
 {
  "app": "ArchiveBotanique",
- "date": "2026-11-30",
+ "date": "2026-12-01",
  "mesures": {
   "fichiers": 1,
   "lignes": 1603,
   "hexHorsRoot": 0,
   "couleursDistinctes": 0,
   "rgbaEnDur": 0,
-  "tailles": 4,
+  "tailles": 1,
   "interlettrages": 6,
   "polygones": 2,
   "ombres": 21,
