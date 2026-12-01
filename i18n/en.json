@@ -1,5 +1,6 @@
 {
   "meta.description": "A seed library of medicinal plants, and a cabinet of rare cuttings in tubes, given as gifts or kept for collectors.",
+  "a11y.skip": "Skip to content",
   "header.homeLabel": "Archive Botanique, back to the cabinets",
   "header.tagline": "Seed library & pharmacopoeia",
   "header.neonsTitle": "Turn the neons on or off",

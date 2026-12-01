@@ -1163,7 +1163,7 @@ dialog.vue .registre, dialog.vue .herbier { border-top: 0; padding-block: 30px 5
   padding: 6px 4px 6px;
   border: 1px dashed var(--encre-overlay-30);
   background: var(--blanc-12);
-  color: var(--encre-overlay-45);
+  color: var(--encre-pale);
   cursor: pointer;
   text-align: center;
   transition: border-color .2s ease-out, background-color .2s ease-out;
@@ -1600,3 +1600,7 @@ dialog.vue .grainotheque { padding-block: 30px 50px; }
 @media (max-width: 560px) {
   .graine { grid-template-columns: 56px minmax(0, 1fr); }
 }
+
+/* Skip link: off-screen, visible on keyboard focus */
+.evitement { position: fixed; top: 8px; left: 8px; z-index: 7; padding: 8px 14px; background: var(--parchemin); color: var(--encre); transform: translateY(-200%); }
+.evitement:focus-visible { transform: none; }
