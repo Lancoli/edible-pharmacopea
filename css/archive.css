@@ -548,6 +548,7 @@ button { font: inherit; color: inherit; }
 }
 .recherche-res button:hover, .recherche-res button:focus-visible { background: var(--laiton-overlay-18); }
 .recherche-res .l { font-family: var(--f-texte); font-style: italic; font-size: var(--fs-base); }
+.recherche-res .vide { display: block; padding: 6px 8px; }
 .recherche-res .s { font-family: var(--f-texte); font-size: var(--fs-small); color: var(--texte-doux); }
 
 .armoire-intro { position: relative; z-index: 2; }

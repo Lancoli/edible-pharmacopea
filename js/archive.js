@@ -875,7 +875,7 @@
     const found = base.filter((p) => stripAccents(`${p.latin} ${p.cultivar || ''} ${pick(p.fr)} ${p.famille}`).includes(q)).slice(0, 7);
     results.innerHTML = found.length
       ? found.map((p) => `<li><button type="button" data-cherche="${p.id}"><span class="l">${nameHtml(p)}</span><span class="s">${number(p)} · ${pick(p.fr)} · ${placeText(p)}</span></button></li>`).join('')
-      : `<li><span class="s" style="display:block;padding:6px 8px">${tr('search.none')}</span></li>`;
+      : `<li><span class="s vide">${tr('search.none')}</span></li>`;
     results.hidden = false;
   }
   function pickSearchResult(id) {
