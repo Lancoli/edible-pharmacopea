@@ -1,12 +1,18 @@
 // Archive Botanique: cabinets, sheets, checkout and herbarium.
-/* global Drawing */
+/* global Drawing, i18n */
 (function () {
   'use strict';
+
+  // Texts the visitor reads: i18n/<lang>.json through i18n.t, content data ({ fr, en }) through i18n.pick
+  const tr = (key, vars) => i18n.t(key, vars);
+  const pick = (v) => i18n.pick(v);
+  const plural = (key, n, vars) => tr(`${key}.${(i18n.lang === 'fr' ? n > 1 : n !== 1) ? 'other' : 'one'}`, Object.assign({ n }, vars));
 
   // Data not loaded (script blocked or network cut): say so instead of leaving a blank cabinet
   if (!window.ARMOIRES || !window.SPECIMENS || !window.TIROIR_SECRET || !window.FOURNITURES || !window.RARETES || !window.GRAINES || !window.Drawing) {
     const host = document.querySelector('main') || document.body;
-    host.insertAdjacentHTML('afterbegin', '<div class="caisse-vide" role="alert"><p>Le cabinet ne s’est pas chargé. Vérifiez votre connexion, puis rechargez la page.</p><button type="button" class="btn btn-creux" onclick="location.reload()">Recharger la page</button></div>');
+    const show = () => host.insertAdjacentHTML('afterbegin', `<div class="caisse-vide" role="alert"><p>${tr('load.fail')}</p><button type="button" class="btn btn-creux" onclick="location.reload()">${tr('load.reload')}</button></div>`);
+    i18n.ready.then(show, show);
     return;
   }
 
@@ -35,11 +41,7 @@
   const DRAWER_THRESHOLD = 5;
   const FREE_SHIPPING = 75, SHIPPING = 7.9;
   const QUARANTINE_END = new Date(2026, 10, 14, 18, 0);
-  const TIERS = [
-    { seve: 100, texte: 'Un tube surprise glissé dans votre prochain colis' },
-    { seve: 250, texte: 'Les arrivages 24 heures avant tout le monde' },
-    { seve: 500, texte: 'Un spécimen d\'archive réservé à votre nom' }
-  ];
+  const TIERS = [{ seve: 100, cle: 'tier.1' }, { seve: 250, cle: 'tier.2' }, { seve: 500, cle: 'tier.3' }];
   const ROMAN_NUMERALS = ['I', 'II', 'III'];
 
   // ---------- State, stored in this browser ----------
@@ -65,12 +67,12 @@
 
   // ---------- Helpers ----------
 
-  const fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-  const fmtRond = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  const euros = (n) => (Number.isInteger(n) ? fmtRond : fmt).format(n);
+  const money = (digits) => new Intl.NumberFormat(i18n.locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: digits });
+  const fmt = { format: (n) => money(2).format(n) };
+  const euros = (n) => (Number.isInteger(n) ? money(0) : money(2)).format(n);
   const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const stripAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const number = (p) => 'N° ' + String(p.n).padStart(2, '0');
+  const number = (p) => tr('num', { n: String(p.n).padStart(2, '0') });
 
   const stock = (p) => Math.max(0, p.stock - (state.pris[p.id] || 0));
   const inCart = (id) => state.panier.filter((l) => l.id === id).reduce((t, l) => t + l.qte, 0);
@@ -86,29 +88,29 @@
   function rarityHtml(p) {
     let pips = '';
     for (let i = 1; i <= 5; i++) pips += `<i class="${i <= p.rarete ? 'on' : ''}"></i>`;
-    return `<span class="rarete r${p.rarete}"><span class="pips" aria-hidden="true">${pips}</span><span class="rarete-nom">${R[p.rarete].nom}</span></span>`;
+    return `<span class="rarete r${p.rarete}"><span class="pips" aria-hidden="true">${pips}</span><span class="rarete-nom">${pick(R[p.rarete].nom)}</span></span>`;
   }
 
   function stockText(p) {
     const n = stock(p);
-    if (!n) return 'Épuisé';
-    if (n === 1) return 'Dernier tube';
-    if (n <= 3) return `Plus que ${n} tubes`;
-    return `${n} tubes en stock`;
+    if (!n) return tr('stock.out');
+    if (n === 1) return tr('stock.last');
+    if (n <= 3) return tr('stock.few', { n });
+    return tr('stock.many', { n });
   }
 
   function placeText(p) {
-    if (p.secret) return 'Tiroir du collectionneur';
+    if (p.secret) return tr('place.secret');
     const a = A[p.armoire];
-    if (p.place[0] === 'cloche') return `Armoire ${a.numero} · sous cloche`;
-    return `Armoire ${a.numero} · étagère ${ROMAN_NUMERALS[p.place[0] - 1]}`;
+    if (p.place[0] === 'cloche') return tr('place.bell', { num: a.numero });
+    return tr('place.shelf', { num: a.numero, shelf: ROMAN_NUMERALS[p.place[0] - 1] });
   }
 
   function nextShipping() {
     const d = new Date();
     d.setHours(12, 0, 0, 0);
     do d.setDate(d.getDate() + 1); while (d.getDay() !== 1 && d.getDay() !== 2);
-    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return d.toLocaleDateString(i18n.locale(), { weekday: 'long', day: 'numeric', month: 'long' });
   }
   const isWinter = () => [10, 11, 0, 1, 2].includes(new Date().getMonth());
 
@@ -158,7 +160,7 @@
   function ariaSpec(p) {
     // Starts with the visible label text (N° and the sold-out badge) so the name matches what is seen.
     const out = !stock(p);
-    return `N°${String(p.n).padStart(2, '0')}${out ? ' Épuisé' : ''}, ${nameText(p)}, ${R[p.rarete].nom}${p.eclat ? ', éclat' : ''}, ${isGift(p) ? 'cadeau, non vendu' : 'pièce de collection, ' + euros(p.prix)}${out ? '' : ', ' + stockText(p)}`;
+    return `${number(p).replace(/ /g, '')}${out ? ' ' + tr('stock.out') : ''}, ${nameText(p)}, ${pick(R[p.rarete].nom)}${p.eclat ? ', ' + tr('spec.sparkle') : ''}, ${isGift(p) ? tr('spec.giftNoSale') : tr('spec.collector', { price: euros(p.prix) })}${out ? '' : ', ' + stockText(p)}`;
   }
 
   // ---------- The cabinet ----------
@@ -179,24 +181,24 @@
       const classes = `${p.eclat ? ' eclat' : ''}${stock(p) ? '' : ' epuise'}${isMatch(p) ? '' : ' estompe'}`;
       if (p.place[0] === 'cloche') {
         h += `<div class="faisceau" style="top:62.4%;height:${BELL_JAR.base - 62.4 - 6}%"></div>`;
-        h += `<button type="button" class="cloche-btn${classes}" data-id="${p.id}" style="left:${BELL_JAR.x}%;bottom:${100 - BELL_JAR.base}%" aria-label="Sous cloche : ${escapeHtml(ariaSpec(p))}">${Drawing.cloche(p)}</button>`;
-        h += `<span class="cartel" style="left:50%;top:76.9%">Spécimen d'archive</span>`;
+        h += `<button type="button" class="cloche-btn${classes}" data-id="${p.id}" style="left:${BELL_JAR.x}%;bottom:${100 - BELL_JAR.base}%" aria-label="${escapeHtml(tr('spec.bellAria', { spec: ariaSpec(p) }))}">${Drawing.cloche(p)}</button>`;
+        h += `<span class="cartel" style="left:50%;top:76.9%">${tr('cab.cartel')}</span>`;
       } else {
         const [e, c] = p.place;
-        h += `<button type="button" class="tube r${p.rarete}${classes}" data-id="${p.id}" style="left:${COLUMNS[c]}%;bottom:${100 - SHELVES[e]}%" aria-label="${escapeHtml(ariaSpec(p))}"><span class="halo"></span>${Drawing.tube(p)}${p.eclat ? glitter(p) : ''}${stock(p) ? '' : ' <span class="badge-epuise">Épuisé</span>'}</button>`;
+        h += `<button type="button" class="tube r${p.rarete}${classes}" data-id="${p.id}" style="left:${COLUMNS[c]}%;bottom:${100 - SHELVES[e]}%" aria-label="${escapeHtml(ariaSpec(p))}"><span class="halo"></span>${Drawing.tube(p)}${p.eclat ? glitter(p) : ''}${stock(p) ? '' : ` <span class="badge-epuise">${tr('stock.out')}</span>`}</button>`;
         // no price tag in the cabinet for now (ticket #27): the price is on the sheet
       }
     }
 
     // Quarantine specimens lying on the bottom pane
-    h += `<span class="carton" style="left:13.5%;top:81.6%">Quarantaine<br>sortie le 14 nov.</span>`;
+    h += `<span class="carton" style="left:13.5%;top:81.6%">${tr('cab.carton')}</span>`;
     [35, 50, 65].forEach((x, i) => {
       const q = { id: `quarantaine-${state.armoire}-${i}`, n: 0, rarete: 1, dessin: {} };
-      h += `<button type="button" class="couche" data-quarantaine="1" style="left:${x}%;bottom:${100 - GLASS_BOTTOM}%" aria-label="Tube en quarantaine, espèce révélée le 14 novembre">${Drawing.tube(q, { mystere: true, couche: true, sansEtiquette: true })}</button>`;
+      h += `<button type="button" class="couche" data-quarantaine="1" style="left:${x}%;bottom:${100 - GLASS_BOTTOM}%" aria-label="${tr('cab.quarantineTube')}">${Drawing.tube(q, { mystere: true, couche: true, sansEtiquette: true })}</button>`;
     });
 
     contentEl.innerHTML = h;
-    $('#tiroir-d-label').textContent = drawerOpen() ? 'Tiroir du collectionneur' : `Tiroir verrouillé · ${Math.min(ownedCount(), DRAWER_THRESHOLD)}/${DRAWER_THRESHOLD}`;
+    $('#tiroir-d-label').textContent = drawerOpen() ? tr('place.secret') : tr('cab.drawerLocked', { n: Math.min(ownedCount(), DRAWER_THRESHOLD), max: DRAWER_THRESHOLD });
   }
 
   function applyNeon() {
@@ -207,7 +209,7 @@
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
   let change = 0;
   function switchCabinet(i, { instant = false, direction = 0 } = {}) {
-    if (!(Number.isInteger(i) && i >= 0 && i < A.length)) return unknownLink('Cette armoire n’existe pas : voici la première.', () => switchCabinet(0, { instant: true }));
+    if (!(Number.isInteger(i) && i >= 0 && i < A.length)) return unknownLink(tr('link.cabinet'), () => switchCabinet(0, { instant: true }));
     if (i === state.armoire && !instant) return Promise.resolve();
     if (!direction) direction = i > state.armoire ? 1 : -1;
     state.armoire = i;
@@ -222,7 +224,7 @@
       const ready = () => {
         if (token !== change) return endAt();
         setImage(imgEl, a);
-        imgEl.alt = a.alt;
+        imgEl.alt = pick(a.alt);
         applyNeon();
         renderCabinet();
         if (!instant && !calme.matches && cabinetEl.animate) {
@@ -256,10 +258,10 @@
     $('#choix-armoires').innerHTML = A.map((a, i) => {
       const specs = S.filter((p) => p.armoire === i);
       const pressedCount = specs.filter((p) => state.herbier[p.id] > 0).length;
-      return `<button type="button" class="choix" role="tab" aria-selected="${i === state.armoire}" data-armoire="${i}" style="--c:${a.neon}" title="${pressedCount} sur ${specs.length} dans votre herbier">
+      return `<button type="button" class="choix" role="tab" aria-selected="${i === state.armoire}" data-armoire="${i}" style="--c:${a.neon}" title="${tr('choice.title', { n: pressedCount, total: specs.length })}">
         <span class="choix-num">${a.numero}</span>
-        <span class="choix-nom">${a.nom}</span>
-        <span class="choix-compte">${pressedCount} / ${specs.length} à l'herbier</span>
+        <span class="choix-nom">${pick(a.nom)}</span>
+        <span class="choix-compte">${tr('choice.count', { n: pressedCount, total: specs.length })}</span>
         <span class="choix-barre"><i style="width:${(pressedCount / specs.length) * 100}%"></i></span>
       </button>`;
     }).join('');
@@ -271,15 +273,15 @@
     const tubes = specs.reduce((t, x) => t + stock(x), 0);
     const sparkles = specs.filter((x) => x.eclat).length;
     $('#armoire-intro').innerHTML = `<div class="intro-in">
-      <h2 class="intro-titre"><span>Armoire ${a.numero}</span> ${a.nom}</h2>
-      <p class="intro-texte">${a.texte}</p>
-      <p class="intro-chiffres">${specs.length} spécimens · ${tubes} tubes · ${sparkles} éclat${sparkles > 1 ? 's' : ''}</p>
+      <h2 class="intro-titre"><span>${tr('cab.name', { num: a.numero })}</span> ${pick(a.nom)}</h2>
+      <p class="intro-texte">${pick(a.texte)}</p>
+      <p class="intro-chiffres">${tr('intro.counts', { specs: specs.length, tubes, sparkles: plural('count.sparkle', sparkles) })}</p>
     </div>`;
   }
 
-  const FILTERS = [['tout', 'Tout'], ['dispo', 'Disponibles'], ['eclat', 'Éclats'], ['petit', 'Moins de 20 €'], ['rare', 'Rares et plus']];
+  const FILTERS = [['tout', 'filter.all'], ['dispo', 'filter.available'], ['eclat', 'filter.sparkles'], ['petit', 'filter.cheap'], ['rare', 'filter.rare']];
   function renderFilters() {
-    $('#filtres').innerHTML = FILTERS.map(([k, l]) => `<button type="button" class="puce" data-filtre="${k}" aria-pressed="${state.filtre === k}">${l}</button>`).join('');
+    $('#filtres').innerHTML = FILTERS.map(([k, l]) => `<button type="button" class="puce" data-filtre="${k}" aria-pressed="${state.filtre === k}">${tr(l)}</button>`).join('');
   }
 
   function setFilter(f) {
@@ -317,12 +319,12 @@
     $('#table-tube').classList.toggle('est-cloche', p.place[0] === 'cloche');
     $('#carte').innerHTML = `<p class="etq-num">${number(p)} · ${placeText(p)}</p>
       <p class="etq-latin">${nameHtml(p)}</p>
-      <p class="etq-fr">${p.fr}</p>
-      <div class="etq-ligne">${rarityHtml(p)}${p.eclat ? '<span class="marque-eclat">éclat</span>' : ''}</div>
-      <p class="etq-texte">${p.texte}</p>
-      <p class="etq-origine"><b>Origine</b> · ${p.origine}</p>
+      <p class="etq-fr">${pick(p.fr)}</p>
+      <div class="etq-ligne">${rarityHtml(p)}${p.eclat ? `<span class="marque-eclat">${tr('spec.sparkle')}</span>` : ''}</div>
+      <p class="etq-texte">${pick(p.texte)}</p>
+      <p class="etq-origine"><b>${tr('label.origin')}</b> · ${pick(p.origine)}</p>
       <div class="etq-ligne"><span class="etq-stock${n && n <= 2 ? ' bas' : ''}">${stockText(p)}</span><span class="etq-stock">${p.famille}</span></div>
-      <button type="button" class="btn etq-ouvrir" data-fiche="${p.id}">Ouvrir la fiche</button>`;
+      <button type="button" class="btn etq-ouvrir" data-fiche="${p.id}">${tr('sheet.open')}</button>`;
     tableEl.classList.toggle('eclat', !!p.eclat);
     sceneEl.classList.add('avec-table');
     tableEl.inert = false;
@@ -350,52 +352,52 @@
 
   function openSheet(id) {
     const p = byId[id];
-    if (!p) return unknownLink('Cette fiche n’existe pas dans l’archive. Elle a peut-être changé de tiroir.');
+    if (!p) return unknownLink(tr('link.sheet'));
     currentSheet = p;
     if (window.archiveRoute) window.archiveRoute.set('fiche', id);
     const neon = p.secret ? '#ead08f' : A[p.armoire].neon;
     const n = stock(p);
     const alreadyTaken = inCart(p.id);
     const owned = state.herbier[p.id] || 0;
-    const care = ['Lumière', 'Humidité', 'Arrosage', 'Croissance'].map((name, i) => {
+    const care = ['care.light', 'care.humidity', 'care.watering', 'care.growth'].map((key, i) => {
       let pts = '';
       for (let k = 1; k <= 5; k++) pts += `<i class="${k <= p.soins[i] ? 'on' : ''}"></i>`;
-      return `<div><dt>${name}</dt><dd aria-label="${p.soins[i]} sur 5">${pts}</dd></div>`;
+      return `<div><dt>${tr(key)}</dt><dd aria-label="${tr('care.of5', { n: p.soins[i] })}">${pts}</dd></div>`;
     }).join('');
     const gift = isGift(p);
-    const formats = [`<label class="format"><input type="radio" name="format" id="format-bouture" value="bouture" checked><span>Pièce de collection en tube<small>Un nœud, une ou deux feuilles, sur sphaigne</small></span><b>${euros(p.prix)}</b></label>`];
-    if (p.racinee && !gift) formats.push(`<label class="format"><input type="radio" name="format" id="format-racinee" value="racinee"><span>Bouture racinée<small>Racines de 3 à 5 cm, prête à empoter</small></span><b>${euros(p.racinee)}</b></label>`);
+    const formats = [`<label class="format"><input type="radio" name="format" id="format-bouture" value="bouture" checked><span>${tr('format.piece')}<small>${tr('format.pieceNote')}</small></span><b>${euros(p.prix)}</b></label>`];
+    if (p.racinee && !gift) formats.push(`<label class="format"><input type="radio" name="format" id="format-racinee" value="racinee"><span>${tr('format.rooted')}<small>${tr('format.rootedNote')}</small></span><b>${euros(p.racinee)}</b></label>`);
     const underBell = p.place && p.place[0] === 'cloche'
       ? `<div class="grande-cloche">${Drawing.cloche(p)}</div>`
       : `<div class="grand-tube">${Drawing.tube(p)}</div>`;
 
     sheetEl.innerHTML = `<div class="fiche-corps" style="--neon:${neon}">
-      <button type="button" class="fermer" data-fermer aria-label="Fermer la fiche">×</button>
+      <button type="button" class="fermer" data-fermer aria-label="${tr('sheet.close')}">×</button>
       <div class="visionneuse">
-        <button type="button" class="nav-fiche prec" data-voisin="-1" aria-label="Spécimen précédent">‹</button>
+        <button type="button" class="nav-fiche prec" data-voisin="-1" aria-label="${tr('sheet.prev')}">‹</button>
         ${underBell}
-        <button type="button" class="nav-fiche suiv" data-voisin="1" aria-label="Spécimen suivant">›</button>
+        <button type="button" class="nav-fiche suiv" data-voisin="1" aria-label="${tr('sheet.next')}">›</button>
         <p class="visionneuse-legende">${placeText(p)}</p>
       </div>
       <div class="feuille-fiche${p.eclat ? ' eclat' : ''}">
-        <p class="fiche-ref">Fiche ${number(p)} · ${p.famille}</p>
-        <span class="tampon r${p.rarete}" aria-hidden="true">${R[p.rarete].nom}</span>
+        <p class="fiche-ref">${tr('sheet.ref', { num: number(p), family: p.famille })}</p>
+        <span class="tampon r${p.rarete}" aria-hidden="true">${pick(R[p.rarete].nom)}</span>
         <h2 class="fiche-latin" id="fiche-titre">${nameHtml(p)}</h2>
-        <p class="fiche-fr">${p.fr}</p>
-        <div class="fiche-meta">${rarityHtml(p)}${p.eclat ? '<span class="marque-eclat" title="Spécimen panaché ou irisé : compte double en sève">éclat · sève ×2</span>' : ''}</div>
-        <p class="fiche-texte">${p.texte}</p>
-        <p class="fiche-origine"><b>Origine</b> · ${p.origine}</p>
+        <p class="fiche-fr">${pick(p.fr)}</p>
+        <div class="fiche-meta">${rarityHtml(p)}${p.eclat ? `<span class="marque-eclat" title="${tr('sheet.sparkleTitle')}">${tr('sheet.sparkleMark')}</span>` : ''}</div>
+        <p class="fiche-texte">${pick(p.texte)}</p>
+        <p class="fiche-origine"><b>${tr('label.origin')}</b> · ${pick(p.origine)}</p>
         <dl class="soins">${care}</dl>
-        ${gift ? `<p class="fiche-statut"><b>Tube offert</b> · glissé en cadeau dans un colis de graines. Les boutures ne se vendent plus seules.</p>` : (n ? `<fieldset class="formats"><legend>Format</legend>${formats.join('')}</fieldset>` : '')}
+        ${gift ? `<p class="fiche-statut">${tr('sheet.giftStatus')}</p>` : (n ? `<fieldset class="formats"><legend>${tr('format.legend')}</legend>${formats.join('')}</fieldset>` : '')}
         <div class="fiche-actions">
           ${n
             ? (gift
-              ? `<button type="button" class="btn" id="fiche-ajout">Choisir en cadeau · <span id="fiche-ajout-prix">offert</span></button>`
-              : `<button type="button" class="btn" id="fiche-ajout">Ajouter au colis · <span id="fiche-ajout-prix">${euros(p.prix)}</span></button>`)
-            : `<button type="button" class="btn btn-creux" id="fiche-rappel">Me prévenir au retour</button>`}
-          <span class="fiche-stock${n && n <= 2 ? ' bas' : ''}">${stockText(p)}${alreadyTaken ? ` · ${alreadyTaken} déjà dans le colis` : ''}</span>
+              ? `<button type="button" class="btn" id="fiche-ajout">${tr('sheet.chooseGift')} · <span id="fiche-ajout-prix">${tr('free')}</span></button>`
+              : `<button type="button" class="btn" id="fiche-ajout">${tr('sheet.addToParcel')} · <span id="fiche-ajout-prix">${euros(p.prix)}</span></button>`)
+            : `<button type="button" class="btn btn-creux" id="fiche-rappel">${tr('sheet.remind')}</button>`}
+          <span class="fiche-stock${n && n <= 2 ? ' bas' : ''}">${stockText(p)}${alreadyTaken ? ` · ${tr('sheet.alreadyIn', { n: alreadyTaken })}` : ''}</span>
         </div>
-        <p class="fiche-herbier${owned ? '' : ' manque'}">${owned ? `Dans votre herbier · reçu ${owned} fois` : 'Manque à votre herbier'}</p>
+        <p class="fiche-herbier${owned ? '' : ' manque'}">${owned ? tr('sheet.owned', { n: owned }) : tr('sheet.notOwned')}</p>
       </div>
     </div>`;
     if (!sheetEl.open) sheetEl.showModal();
@@ -421,7 +423,7 @@
     if (e.target.closest('#fiche-rappel')) {
       if (!state.rappels.includes(currentSheet.id)) state.rappels.push(currentSheet.id);
       save();
-      toast(`Rappel noté pour <b>${escapeHtml(currentSheet.latin)}</b>.`);
+      toast(tr('toast.remind', { name: escapeHtml(currentSheet.latin) }));
       e.target.closest('#fiche-rappel').disabled = true;
     }
   });
@@ -457,14 +459,14 @@
 
   function addToCart(id, format) {
     if (format === 'cadeau') {
-      if (!seedsInCart()) { toast("Les tubes offerts accompagnent un colis de graines : ajoutez d'abord un sachet à la grainothèque."); return false; }
-      if (giftInCart()) { toast('Un seul tube offert par colis.'); return false; }
+      if (!seedsInCart()) { toast(tr('toast.giftNeedSeeds')); return false; }
+      if (giftInCart()) { toast(tr('toast.giftOnce')); return false; }
     }
     if (!isGoods(format)) {
       const p = byId[id];
       const remaining = stock(p) - inCart(id);
       if (remaining <= 0) {
-        toast(stock(p) ? `Tous les tubes de <b>${escapeHtml(p.latin)}</b> sont déjà dans votre colis.` : `<b>${escapeHtml(p.latin)}</b> est épuisé.`);
+        toast(stock(p) ? tr('toast.allInParcel', { name: escapeHtml(p.latin) }) : tr('toast.soldOut', { name: escapeHtml(p.latin) }));
         return false;
       }
     }
@@ -472,8 +474,8 @@
     if (l) l.qte += 1; else state.panier.push({ id, format, qte: 1 });
     save();
     updateCounter(true);
-    const name = isGoods(format) ? goodsById[id].nom : byId[id].latin;
-    toast(`<b>${escapeHtml(name)}</b> est dans le colis.`);
+    const name = isGoods(format) ? pick(goodsById[id].nom) : byId[id].latin;
+    toast(tr('toast.added', { name: escapeHtml(name) }));
     return true;
   }
 
@@ -502,22 +504,22 @@
     const { sous: subtotal, port: shippingCost, total } = totals();
     let mainBody = '';
     if (checkoutMode === 'scelle') {
-      mainBody = `<div class="scelle">${SEAL}<h3>Colis scellé</h3><p>${lastReport}</p><button type="button" class="btn" data-herbier>Voir mon herbier</button></div>`;
-      checkoutEl.innerHTML = `<div class="caisse-corps"><div class="caisse-tete"><h2 id="caisse-titre">Le colis</h2></div><div class="caisse-lignes">${mainBody}</div><div></div><button type="button" class="fermer" data-fermer aria-label="Fermer le colis">×</button></div>`;
+      mainBody = `<div class="scelle">${SEAL}<h3>${tr('checkout.sealed')}</h3><p>${tr(lastReport.cle, lastReport.vars)}</p><button type="button" class="btn" data-herbier>${tr('checkout.seeHerbarium')}</button></div>`;
+      checkoutEl.innerHTML = `<div class="caisse-corps"><div class="caisse-tete"><h2 id="caisse-titre">${tr('checkout.title')}</h2></div><div class="caisse-lignes">${mainBody}</div><div></div><button type="button" class="fermer" data-fermer aria-label="${tr('checkout.close')}">×</button></div>`;
       return;
     }
     if (!state.panier.length) {
-      mainBody = `<div class="caisse-vide"><p>Le colis est vide. Les sachets vous attendent à la grainothèque.</p><button type="button" class="btn btn-creux" data-fermer>Retour à l'accueil</button></div>`;
+      mainBody = `<div class="caisse-vide"><p>${tr('checkout.empty')}</p><button type="button" class="btn btn-creux" data-fermer>${tr('checkout.home')}</button></div>`;
     } else if (checkoutMode === 'commande') {
       mainBody = `<form class="commande" id="form-commande">
-        <label for="c-nom">Nom<input id="c-nom" name="nom" autocomplete="name" required></label>
-        <label for="c-mail">E-mail<input id="c-mail" name="mail" type="email" autocomplete="email" required></label>
-        <label for="c-adresse">Adresse<textarea id="c-adresse" name="adresse" autocomplete="street-address" required></textarea></label>
+        <label for="c-nom">${tr('form.name')}<input id="c-nom" name="nom" autocomplete="name" required></label>
+        <label for="c-mail">${tr('form.email')}<input id="c-mail" name="mail" type="email" autocomplete="email" required></label>
+        <label for="c-adresse">${tr('form.address')}<textarea id="c-adresse" name="adresse" autocomplete="street-address" required></textarea></label>
         <div class="duo">
-          <label for="c-cp">Code postal<input id="c-cp" name="cp" autocomplete="postal-code" inputmode="numeric" required></label>
-          <label for="c-ville">Ville<input id="c-ville" name="ville" autocomplete="address-level2" required></label>
+          <label for="c-cp">${tr('form.zip')}<input id="c-cp" name="cp" autocomplete="postal-code" inputmode="numeric" required></label>
+          <label for="c-ville">${tr('form.city')}<input id="c-ville" name="ville" autocomplete="address-level2" required></label>
         </div>
-        <p class="caisse-note">Prototype : aucun paiement n'est demandé. Valider remplit votre herbier pour la démonstration.</p>
+        <p class="caisse-note">${tr('checkout.proto')}</p>
       </form>`;
     } else {
       mainBody = state.panier.map((l, i) => {
@@ -526,9 +528,9 @@
         const max = isSupply ? 99 : (l.format === 'cadeau' ? 1 : stock(p) - inCart(l.id) + l.qte);
         const underBell = isSupply ? `<span class="ligne-vis fourniture" aria-hidden="true">${l.format === 'graine' ? '❦' : '✦'}</span>` : `<span class="ligne-vis">${Drawing.tube(p, { sansEtiquette: true })}</span>`;
         const name = isSupply
-          ? `${escapeHtml(goodsById[l.id].nom)}<small>${escapeHtml(goodsById[l.id].detail)}</small>`
-          : `${nameHtml(p)}<small>${number(p)} · ${l.format === 'cadeau' ? 'tube offert' : (l.format === 'racinee' ? 'pièce de collection racinée' : 'pièce de collection en tube')}</small>`;
-        return `<div class="ligne">${underBell}<div class="ligne-nom">${name}</div><div class="ligne-droite"><span class="ligne-prix">${l.format === 'cadeau' ? 'offert' : euros(linePrice(l) * l.qte)}</span><span class="qte"><button type="button" data-moins="${i}" aria-label="Retirer un">−</button><span>${l.qte}</span><button type="button" data-plus="${i}" aria-label="Ajouter un"${l.qte >= max ? ' disabled' : ''}>+</button></span></div></div>`;
+          ? `${escapeHtml(pick(goodsById[l.id].nom))}<small>${escapeHtml(pick(goodsById[l.id].detail))}</small>`
+          : `${nameHtml(p)}<small>${number(p)} · ${tr(l.format === 'cadeau' ? 'line.gift' : (l.format === 'racinee' ? 'line.rooted' : 'line.piece'))}</small>`;
+        return `<div class="ligne">${underBell}<div class="ligne-nom">${name}</div><div class="ligne-droite"><span class="ligne-prix">${l.format === 'cadeau' ? tr('free') : euros(linePrice(l) * l.qte)}</span><span class="qte"><button type="button" data-moins="${i}" aria-label="${tr('qty.remove')}">−</button><span>${l.qte}</span><button type="button" data-plus="${i}" aria-label="${tr('qty.add')}"${l.qte >= max ? ' disabled' : ''}>+</button></span></div></div>`;
       }).join('');
     }
 
@@ -536,27 +538,27 @@
     if (state.panier.length) {
       const missing = FREE_SHIPPING - subtotal;
       foot = `<div class="caisse-pied">
-        <div class="total-ligne"><span>Sous-total</span><span>${fmt.format(subtotal)}</span></div>
-        <div class="total-ligne${shippingCost ? '' : ' offert'}"><span>Colissimo suivi</span><span>${shippingCost ? fmt.format(shippingCost) : 'offert'}</span></div>
-        ${isWinter() ? '<div class="total-ligne offert"><span>Sachet chauffant 40 h</span><span>offert</span></div>' : ''}
-        <div class="total-ligne grand"><span>Total</span><span>${fmt.format(total)}</span></div>
-        <p class="caisse-note">${missing > 0 ? `Encore ${fmt.format(missing)} pour le port offert. ` : ''}Prochain envoi : ${nextShipping()}. Sève gagnée : ${Math.round(sapOf(state.panier))} gouttes.</p>
+        <div class="total-ligne"><span>${tr('total.subtotal')}</span><span>${fmt.format(subtotal)}</span></div>
+        <div class="total-ligne${shippingCost ? '' : ' offert'}"><span>${tr('total.shipping')}</span><span>${shippingCost ? fmt.format(shippingCost) : tr('free')}</span></div>
+        ${isWinter() ? `<div class="total-ligne offert"><span>${tr('total.heater')}</span><span>${tr('free')}</span></div>` : ''}
+        <div class="total-ligne grand"><span>${tr('total.total')}</span><span>${fmt.format(total)}</span></div>
+        <p class="caisse-note">${missing > 0 ? tr('total.missing', { amount: fmt.format(missing) }) : ''}${tr('total.note', { date: nextShipping(), n: Math.round(sapOf(state.panier)) })}</p>
         ${checkoutMode === 'commande'
-          ? `<div class="fiche-actions"><button type="submit" class="btn" form="form-commande">Sceller le colis · ${fmt.format(total)}</button><button type="button" class="btn btn-creux" data-retour>Retour</button></div>`
-          : `<button type="button" class="btn" data-commander>Passer commande</button>`}
+          ? `<div class="fiche-actions"><button type="submit" class="btn" form="form-commande">${tr('checkout.seal', { total: fmt.format(total) })}</button><button type="button" class="btn btn-creux" data-retour>${tr('checkout.back')}</button></div>`
+          : `<button type="button" class="btn" data-commander>${tr('checkout.order')}</button>`}
       </div>`;
     }
     const n = state.panier.reduce((t, l) => t + l.qte, 0);
     checkoutEl.innerHTML = `<div class="caisse-corps">
-      <div class="caisse-tete"><h2 id="caisse-titre">${checkoutMode === 'commande' ? 'Expédition' : 'Le colis'}</h2><p>${n ? `${n} article${n > 1 ? 's' : ''} · calés dans la paille de bois` : 'Caisse en bois, paille, sachet chauffant en hiver'}</p></div>
+      <div class="caisse-tete"><h2 id="caisse-titre">${tr(checkoutMode === 'commande' ? 'checkout.shipTitle' : 'checkout.title')}</h2><p>${n ? tr('checkout.headFull', { items: plural('count.item', n) }) : tr('checkout.headEmpty')}</p></div>
       <div class="caisse-lignes">${mainBody}</div>
       ${foot || '<div></div>'}
-      <button type="button" class="fermer" data-fermer aria-label="Fermer le colis">×</button>
+      <button type="button" class="fermer" data-fermer aria-label="${tr('checkout.close')}">×</button>
     </div>`;
   }
 
   const SEAL = `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6c10 0 14 8 22 10s16-2 21 6-1 15 2 23 10 12 8 21-11 11-14 19 0 16-8 21-15-1-23 2-12 10-21 8-11-11-19-14-16 0-21-8 1-15-2-23S-1 71 1 62s11-11 14-19S15 27 23 22s15 1 23-2S50 6 60 6Z" fill="#8f2b22"/><circle cx="60" cy="60" r="36" fill="none" stroke="#5a1410" stroke-width="2"/><circle cx="60" cy="60" r="30" fill="none" stroke="#c4584a" stroke-width="1" stroke-dasharray="2 3"/><path d="M60 84V44" stroke="#f0c0b0" stroke-width="2.5"/><path d="M60 72c-14-3-18-16-12-26 9 5 13 15 12 26Z" fill="#f0c0b0"/><path d="M60 60c12-3 15-14 10-22-8 4-11 13-10 22Z" fill="#f0c0b0" opacity=".75"/></svg>`;
-  let lastReport = '';
+  let lastReport = { cle: 'report.none', vars: {} };
 
   function seal() {
     const cart = state.panier.slice();
@@ -576,18 +578,17 @@
     save();
 
     const k = fresh.length;
-    lastReport = k
-      ? `${k === 1 ? 'Un nouveau spécimen rejoint' : `${k} nouveaux spécimens rejoignent`} votre herbier, avec ${Math.round(gained)} gouttes de sève. Départ ${nextShipping()}.`
-      : `Vos tubes partent ${nextShipping()}. ${Math.round(gained)} gouttes de sève gagnées.`;
+    const vars = { k, gained: Math.round(gained), date: nextShipping() };
+    lastReport = k ? { cle: k === 1 ? 'report.new.one' : 'report.new.other', vars } : { cle: 'report.none', vars };
     checkoutMode = 'scelle';
     renderCheckout();
     renderAll();
 
     let delay = 600;
     const queueToast = (html) => { setTimeout(() => toast(html), delay); delay += 900; };
-    A.forEach((a, i) => { if (!cabinetsBefore[i] && cabinetComplete(i)) queueToast(`Armoire ${a.numero} complétée : la plaque de laiton est à vous.`); });
-    if (ownedBefore < DRAWER_THRESHOLD && ownedCount() >= DRAWER_THRESHOLD) queueToast('Le tiroir du collectionneur vient de se déverrouiller.');
-    TIERS.forEach((pl) => { if (sapBefore < pl.seve && state.seve >= pl.seve) queueToast(`Palier de sève atteint : ${pl.texte.toLowerCase()}.`); });
+    A.forEach((a, i) => { if (!cabinetsBefore[i] && cabinetComplete(i)) queueToast(tr('toast.cabinetDone', { num: a.numero })); });
+    if (ownedBefore < DRAWER_THRESHOLD && ownedCount() >= DRAWER_THRESHOLD) queueToast(tr('toast.drawerUnlocked'));
+    TIERS.forEach((pl) => { if (sapBefore < pl.seve && state.seve >= pl.seve) queueToast(tr('toast.tier', { text: tr(pl.cle).toLowerCase() })); });
   }
 
   checkoutEl.addEventListener('click', (e) => {
@@ -600,7 +601,7 @@
       if (l.qte <= 0) state.panier.splice(state.panier.indexOf(l), 1);
       if (!seedsInCart() && giftInCart()) {
         state.panier = state.panier.filter((x) => x.format !== 'cadeau');
-        toast('Le tube offert part avec les graines : sans sachet, il est retiré du colis.');
+        toast(tr('toast.giftRemoved'));
       }
       save(); updateCounter(); renderCheckout();
       return;
@@ -635,7 +636,7 @@
   let currentDrawer = null;
 
   function openDrawer(html, name) {
-    drawerEl.innerHTML = `<div class="tiroir-corps">${html}<button type="button" class="fermer" data-fermer aria-label="Fermer">×</button></div>`;
+    drawerEl.innerHTML = `<div class="tiroir-corps">${html}<button type="button" class="fermer" data-fermer aria-label="${tr('drawer.close')}">×</button></div>`;
     drawerEl.showModal();
     currentDrawer = name;
     if (window.archiveRoute) window.archiveRoute.set('tiroir', name);
@@ -648,8 +649,8 @@
   }
 
   function suppliesDrawer() {
-    openDrawer(`<h2 id="tiroir-titre">Fournitures</h2><p>Tout ce qu'il faut pour sortir une bouture de son tube et l'installer.</p>
-      <div class="fournitures">${F.map((x) => `<div class="fourniture"><span><b>${x.nom}</b><small>${x.detail}</small></span><span class="prix">${euros(x.prix)}</span><button type="button" class="btn" data-fourniture="${x.id}">Ajouter</button></div>`).join('')}</div>`, 'fournitures');
+    openDrawer(`<h2 id="tiroir-titre">${tr('supplies.title')}</h2><p>${tr('supplies.lead')}</p>
+      <div class="fournitures">${F.map((x) => `<div class="fourniture"><span><b>${pick(x.nom)}</b><small>${pick(x.detail)}</small></span><span class="prix">${euros(x.prix)}</span><button type="button" class="btn" data-fourniture="${x.id}">${tr('supplies.add')}</button></div>`).join('')}</div>`, 'fournitures');
   }
 
   const PADLOCK = `<svg viewBox="0 0 70 80" aria-hidden="true"><path d="M18 34V24a17 17 0 0 1 34 0v10" fill="none" stroke="currentColor" stroke-width="6"/><rect x="8" y="34" width="54" height="42" rx="5" fill="currentColor"/><circle cx="35" cy="52" r="6" fill="#1a120a"/><path d="M35 56v10" stroke="#1a120a" stroke-width="4"/></svg>`;
@@ -657,19 +658,19 @@
   function collectionDrawer() {
     const n = ownedCount();
     if (!drawerOpen()) {
-      openDrawer(`<h2 id="tiroir-titre">Tiroir du collectionneur</h2><p>Deux spécimens qu'on ne montre pas sur les étagères. Le tiroir s'ouvre quand votre herbier compte ${DRAWER_THRESHOLD} spécimens différents.</p>
-        <div class="cadenas">${PADLOCK}<div class="cadenas-barre"><i style="width:${(n / DRAWER_THRESHOLD) * 100}%"></i></div><p>${n} sur ${DRAWER_THRESHOLD} spécimens dans votre herbier</p></div>`, 'collection');
+      openDrawer(`<h2 id="tiroir-titre">${tr('collector.title')}</h2><p>${tr('collector.lockedLead', { max: DRAWER_THRESHOLD })}</p>
+        <div class="cadenas">${PADLOCK}<div class="cadenas-barre"><i style="width:${(n / DRAWER_THRESHOLD) * 100}%"></i></div><p>${tr('collector.progress', { n, max: DRAWER_THRESHOLD })}</p></div>`, 'collection');
       return;
     }
-    openDrawer(`<h2 id="tiroir-titre">Tiroir du collectionneur</h2><p>Réservé aux herbiers de ${DRAWER_THRESHOLD} spécimens et plus. Un seul exemplaire de chaque, rarement réassorti.</p>
-      <div class="secrets">${SECRET_SPECIMENS.map((p) => `<button type="button" class="secret" data-ouvrir="${p.id}"><span class="mini">${Drawing.tube(p, { sansEtiquette: true })}</span><span><b>${nameHtml(p)}</b><span>${R[p.rarete].nom} · ${euros(p.prix)} · ${stockText(p)}</span></span></button>`).join('')}</div>`, 'collection');
+    openDrawer(`<h2 id="tiroir-titre">${tr('collector.title')}</h2><p>${tr('collector.openLead', { max: DRAWER_THRESHOLD })}</p>
+      <div class="secrets">${SECRET_SPECIMENS.map((p) => `<button type="button" class="secret" data-ouvrir="${p.id}"><span class="mini">${Drawing.tube(p, { sansEtiquette: true })}</span><span><b>${nameHtml(p)}</b><span>${pick(R[p.rarete].nom)} · ${euros(p.prix)} · ${stockText(p)}</span></span></button>`).join('')}</div>`, 'collection');
   }
 
   let timer = null;
   function quarantineDrawer() {
-    openDrawer(`<h2 id="tiroir-titre">En quarantaine</h2><p>Trois espèces arrivées cette semaine. Elles restent isolées deux semaines, le temps de vérifier qu'elles ne portent ni thrips ni cochenilles. Elles entrent dans les armoires le samedi 14 novembre à 18 h.</p>
+    openDrawer(`<h2 id="tiroir-titre">${tr('quarantine.title')}</h2><p>${tr('quarantine.lead')}</p>
       <div class="decompte" id="decompte"></div>
-      <form class="rappel" id="form-rappel"><label class="etiquette-champ" for="rappel-mail" hidden>E-mail</label><input id="rappel-mail" type="email" placeholder="votre@adresse.fr" autocomplete="email" required><button type="submit" class="btn">Me prévenir</button></form>`, 'quarantaine');
+      <form class="rappel" id="form-rappel"><label class="etiquette-champ" for="rappel-mail" hidden>${tr('form.email')}</label><input id="rappel-mail" type="email" placeholder="${tr('quarantine.placeholder')}" autocomplete="email" required><button type="submit" class="btn">${tr('quarantine.notify')}</button></form>`, 'quarantaine');
     const refresh = () => {
       const el = $('#decompte');
       if (!el) return clearInterval(timer);
@@ -677,7 +678,7 @@
       const j = Math.floor(ms / 864e5); ms -= j * 864e5;
       const h = Math.floor(ms / 36e5); ms -= h * 36e5;
       const m = Math.floor(ms / 6e4);
-      el.innerHTML = [[j, 'jours'], [h, 'heures'], [m, 'minutes']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><span>${l}</span></div>`).join('');
+      el.innerHTML = [[j, 'unit.days'], [h, 'unit.hours'], [m, 'unit.minutes']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><span>${tr(l)}</span></div>`).join('');
     };
     clearInterval(timer);
     refresh();
@@ -695,7 +696,7 @@
     e.preventDefault();
     if (!state.rappels.includes('quarantaine')) state.rappels.push('quarantaine');
     save();
-    toast('Rappel noté pour le 14 novembre.');
+    toast(tr('toast.quarantine'));
     closeDrawer();
   });
   drawerEl.addEventListener('close', () => {
@@ -711,22 +712,22 @@
     const lines = S.slice().sort((a, b) => (a[sortBy.cle] - b[sortBy.cle]) * sortBy.sens || a.n - b.n);
     let h = '', lastOne = null;
     if (!lines.some(isMatch)) {
-      h += `<tr><td colspan="7"><div class="caisse-vide"><p>Aucun spécimen ne correspond à ce filtre.</p><button type="button" class="btn btn-creux" data-filtre-raz>Tout afficher</button></div></td></tr>`;
+      h += `<tr><td colspan="7"><div class="caisse-vide"><p>${tr('reg.empty')}</p><button type="button" class="btn btn-creux" data-filtre-raz>${tr('reg.showAll')}</button></div></td></tr>`;
     }
     for (const p of lines) {
       if (sortBy.cle === 'n' && p.armoire !== lastOne) {
         lastOne = p.armoire;
-        h += `<tr class="armoire-sep"><td colspan="7">Armoire ${A[p.armoire].numero} · ${A[p.armoire].nom}</td></tr>`;
+        h += `<tr class="armoire-sep"><td colspan="7">${tr('cab.name', { num: A[p.armoire].numero })} · ${pick(A[p.armoire].nom)}</td></tr>`;
       }
       const n = stock(p);
       h += `<tr class="${isMatch(p) ? '' : 'estompe'}">
         <td class="num">${String(p.n).padStart(2, '0')}</td>
-        <td><button type="button" class="lien-spec" data-ouvrir="${p.id}">${nameHtml(p)}</button>${p.eclat ? ' <span class="marque-eclat">éclat</span>' : ''}</td>
-        <td class="col-fr">${p.fr}</td>
+        <td><button type="button" class="lien-spec" data-ouvrir="${p.id}">${nameHtml(p)}</button>${p.eclat ? ` <span class="marque-eclat">${tr('spec.sparkle')}</span>` : ''}</td>
+        <td class="col-fr">${pick(p.fr)}</td>
         <td class="col-famille">${p.famille}</td>
         <td>${rarityHtml(p)}</td>
-        <td class="col-stock${n ? '' : ' zero'}">${n ? n : 'épuisé'}</td>
-        <td class="col-prix">${isGift(p) ? 'offert' : euros(p.prix)}</td>
+        <td class="col-stock${n ? '' : ' zero'}">${n ? n : tr('reg.soldOut')}</td>
+        <td class="col-prix">${isGift(p) ? tr('free') : euros(p.prix)}</td>
       </tr>`;
     }
     $('#registre-corps').innerHTML = h;
@@ -757,10 +758,10 @@
 
   function cellHtml(p, isHidden) {
     if (isHidden) {
-      return `<div class="case cachee" aria-label="Spécimen secret"><span class="case-num">··</span>${Drawing.pressee({ id: p.id, dessin: { forme: 'ovale', w: .5 } }, false)}<span class="case-nom">? ? ?</span></div>`;
+      return `<div class="case cachee" aria-label="${tr('herb.secret')}"><span class="case-num">··</span>${Drawing.pressee({ id: p.id, dessin: { forme: 'ovale', w: .5 } }, false)}<span class="case-nom">? ? ?</span></div>`;
     }
     const n = state.herbier[p.id] || 0;
-    return `<button type="button" class="case${n ? ' possede' : ''}${p.eclat ? ' eclat' : ''}" data-ouvrir="${p.id}" aria-label="${escapeHtml(nameText(p))}, ${n ? 'dans votre herbier' : 'manquant'}">
+    return `<button type="button" class="case${n ? ' possede' : ''}${p.eclat ? ' eclat' : ''}" data-ouvrir="${p.id}" aria-label="${escapeHtml(nameText(p))}, ${tr(n ? 'herb.owned' : 'herb.missing')}">
       <span class="case-num">${String(p.n).padStart(2, '0')}</span>${n > 1 ? `<span class="case-compte">×${n}</span>` : ''}
       ${Drawing.pressee(p, n > 0)}
       <span class="case-nom">${escapeHtml(abbreviate(p.latin))}${p.cultivar ? ` ‘${escapeHtml(p.cultivar)}’` : ''}</span>
@@ -774,34 +775,34 @@
     const max = TIERS[TIERS.length - 1].seve;
     const next = TIERS.find((pl) => state.seve < pl.seve);
     $('#herbier-bilan').innerHTML = `
-      <div class="bilan-compte"><b>${n}<small style="font-size:.45em;color:var(--texte-doux)"> / ${total}</small></b><span>spécimens · ${sparkles} éclat${sparkles > 1 ? 's' : ''}</span></div>
+      <div class="bilan-compte"><b>${n}<small style="font-size:.45em;color:var(--texte-doux)"> / ${total}</small></b><span>${tr('herb.count', { sparkles: plural('count.sparkle', sparkles) })}</span></div>
       <div class="seve-jauge">
-        <div class="seve-titre"><span>Carnet de sève : <b>${Math.round(state.seve)} gouttes</b></span><span>${next ? `encore ${Math.ceil(next.seve - state.seve)} avant le prochain palier` : 'tous les paliers sont atteints'}</span></div>
-        <div class="seve-tube" role="img" aria-label="${Math.round(state.seve)} gouttes sur ${max}"><i style="width:calc(${Math.min(1, state.seve / max) * 100}% - 4px)"></i></div>
-        <div class="paliers">${TIERS.map((pl) => `<div class="palier${state.seve >= pl.seve ? ' atteint' : ''}"><b>${pl.seve} gouttes</b>${pl.texte}</div>`).join('')}</div>
+        <div class="seve-titre"><span>${tr('herb.sapBook', { n: Math.round(state.seve) })}</span><span>${next ? tr('herb.next', { n: Math.ceil(next.seve - state.seve) }) : tr('herb.allTiers')}</span></div>
+        <div class="seve-tube" role="img" aria-label="${tr('herb.gauge', { n: Math.round(state.seve), max })}"><i style="width:calc(${Math.min(1, state.seve / max) * 100}% - 4px)"></i></div>
+        <div class="paliers">${TIERS.map((pl) => `<div class="palier${state.seve >= pl.seve ? ' atteint' : ''}"><b>${tr('herb.drops', { n: pl.seve })}</b>${tr(pl.cle)}</div>`).join('')}</div>
       </div>`;
     let h = A.map((a, i) => {
       const specs = S.filter((p) => p.armoire === i);
       const pressedCount = specs.filter((p) => state.herbier[p.id] > 0).length;
-      return `<section class="planche${pressedCount === specs.length ? ' complete' : ''}" aria-label="Planche de l'armoire ${a.numero}">
-        <header class="planche-tete"><h3>${a.numero} · ${a.nom}</h3><span>${pressedCount} / ${specs.length}</span></header>
+      return `<section class="planche${pressedCount === specs.length ? ' complete' : ''}" aria-label="${tr('herb.plate', { num: a.numero })}">
+        <header class="planche-tete"><h3>${a.numero} · ${pick(a.nom)}</h3><span>${pressedCount} / ${specs.length}</span></header>
         <div class="cases">${specs.map((p) => cellHtml(p)).join('')}</div>
       </section>`;
     }).join('');
     const isOpen = drawerOpen();
-    h += `<section class="planche planche-secret" aria-label="Planche du tiroir du collectionneur">
-      <header class="planche-tete"><h3>Tiroir du collectionneur</h3><span>${isOpen ? `${SECRET_SPECIMENS.filter((p) => state.herbier[p.id]).length} / ${SECRET_SPECIMENS.length}` : `s'ouvre à ${DRAWER_THRESHOLD} spécimens`}</span></header>
+    h += `<section class="planche planche-secret" aria-label="${tr('herb.secretPlate')}">
+      <header class="planche-tete"><h3>${tr('place.secret')}</h3><span>${isOpen ? `${SECRET_SPECIMENS.filter((p) => state.herbier[p.id]).length} / ${SECRET_SPECIMENS.length}` : tr('herb.opensAt', { n: DRAWER_THRESHOLD })}</span></header>
       <div class="cases">${SECRET_SPECIMENS.map((p) => cellHtml(p, !isOpen)).join('')}</div>
     </section>`;
     $('#planches').innerHTML = h;
-    $('#invite-herbier').textContent = `${n} spécimen${n > 1 ? 's' : ''} sur ${total} · ${Math.round(state.seve)} gouttes de sève`;
+    $('#invite-herbier').textContent = plural('herb.invite', n, { total, sap: Math.round(state.seve) });
   }
 
   // ---------- Herbarium and registry: opened separately, full screen (ticket #30) ----------
 
   function openView(name) {
     const v = $(`#vue-${name}`);
-    if (!v) return unknownLink('Cette page du cabinet n’existe pas.');
+    if (!v) return unknownLink(tr('link.view'));
     if (!v.open) v.showModal();
     v.scrollTop = 0;
     if (window.archiveRoute) window.archiveRoute.set('vue', name);
@@ -838,11 +839,11 @@
     $('#graines').innerHTML = GR.map((g) => `<article class="graine" style="--c:${g.couleur}">
       <div class="graine-vis">${sachet(g)}</div>
       <div class="graine-corps">
-        <h3>${escapeHtml(g.nom)} <small><i>${escapeHtml(g.latin)}</i></small></h3>
-        <p>${escapeHtml(g.usage)}</p>
-        <p class="graine-semis"><b>Culture</b> · ${escapeHtml(g.semis)}</p>
-        <p class="graine-prec"><b>Précautions</b> · ${escapeHtml(g.precautions)}</p>
-        <div class="graine-achat"><span>${escapeHtml(g.detail)} · <b>${euros(g.prix)}</b></span><button type="button" class="btn" data-graine="${g.id}">Ajouter au colis</button></div>
+        <h3>${escapeHtml(pick(g.nom))} <small><i>${escapeHtml(g.latin)}</i></small></h3>
+        <p>${escapeHtml(pick(g.usage))}</p>
+        <p class="graine-semis"><b>${tr('seedcard.culture')}</b> · ${escapeHtml(pick(g.semis))}</p>
+        <p class="graine-prec"><b>${tr('seedcard.precautions')}</b> · ${escapeHtml(pick(g.precautions))}</p>
+        <div class="graine-achat"><span>${escapeHtml(pick(g.detail))} · <b>${euros(g.prix)}</b></span><button type="button" class="btn" data-graine="${g.id}">${tr('sheet.addToParcel')}</button></div>
       </div>
     </article>`).join('');
   }
@@ -857,11 +858,11 @@
     const gifts = S.filter(isGift).reduce((t, p) => t + stock(p), 0);
     const pieces = S.filter((p) => !isGift(p)).length;
     $('#chiffres').innerHTML = [
-      [GR.length, 'plantes en graines'],
-      [gifts, 'tubes à offrir'],
-      [pieces, 'pièces de collection'],
-      [nextShipping(), 'prochain envoi']
-    ].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+      [GR.length, 'stats.seeds'],
+      [gifts, 'stats.gifts'],
+      [pieces, 'stats.collection'],
+      [nextShipping(), 'stats.next']
+    ].map(([v, l]) => `<div><dt>${tr(l)}</dt><dd>${v}</dd></div>`).join('');
   }
 
   // ---------- Search ----------
@@ -871,10 +872,10 @@
     const q = stripAccents(field.value.trim());
     if (q.length < 2) { results.hidden = true; return; }
     const base = drawerOpen() ? ALL_SPECIMENS : S;
-    const found = base.filter((p) => stripAccents(`${p.latin} ${p.cultivar || ''} ${p.fr} ${p.famille}`).includes(q)).slice(0, 7);
+    const found = base.filter((p) => stripAccents(`${p.latin} ${p.cultivar || ''} ${pick(p.fr)} ${p.famille}`).includes(q)).slice(0, 7);
     results.innerHTML = found.length
-      ? found.map((p) => `<li><button type="button" data-cherche="${p.id}"><span class="l">${nameHtml(p)}</span><span class="s">${number(p)} · ${p.fr} · ${placeText(p)}</span></button></li>`).join('')
-      : `<li><span class="s" style="display:block;padding:6px 8px">Aucun spécimen à ce nom.</span></li>`;
+      ? found.map((p) => `<li><button type="button" data-cherche="${p.id}"><span class="l">${nameHtml(p)}</span><span class="s">${number(p)} · ${pick(p.fr)} · ${placeText(p)}</span></button></li>`).join('')
+      : `<li><span class="s" style="display:block;padding:6px 8px">${tr('search.none')}</span></li>`;
     results.hidden = false;
   }
   function pickSearchResult(id) {
@@ -977,7 +978,7 @@
     state.neons = !state.neons;
     save();
     applyNeons();
-    if (!state.neons) toast('Dans le noir, seuls les éclats brillent.');
+    if (!state.neons) toast(tr('toast.dark'));
   });
   function applyNeons() {
     $('#btn-neons').setAttribute('aria-pressed', String(state.neons));
@@ -1008,7 +1009,7 @@
     if (name === 'fournitures') suppliesDrawer();
     else if (name === 'collection') collectionDrawer();
     else if (name === 'quarantaine') quarantineDrawer();
-    else return unknownLink('Ce tiroir n’existe pas.');
+    else return unknownLink(tr('link.drawer'));
     return true;
   };
   window.archiveCloseDrawer = closeDrawer;
@@ -1023,13 +1024,24 @@
 
   // ---------- Start ----------
 
+  // Everything is drawn once the dictionary is loaded, and again when the visitor switches language
+  function start() {
+    imgEl.alt = pick(A[state.armoire].alt);
+    renderFilters();
+    renderIntro();
+    renderAll();
+  }
   setImage(imgEl, A[state.armoire]);
-  imgEl.alt = A[state.armoire].alt;
   applyNeon();
-  renderFilters();
-  renderIntro();
   applyNeons();
-  renderAll();
+  i18n.ready.then(start);
+  document.addEventListener('i18n:change', () => {
+    start();
+    if (checkoutEl.open) renderCheckout();
+    if (drawerEl.open && currentDrawer) window.archiveOpenDrawer(currentDrawer);
+    if (sheetEl.open && currentSheet) openSheet(currentSheet.id);
+    if (!field.value) results.hidden = true; else search();
+  });
   // Neons light up once the image is loaded
   const lightUp = () => {
     cabinetEl.classList.add('allumage');

@@ -139,10 +139,9 @@
   // Listen to hash changes (back/forward navigation)
   window.addEventListener('hashchange', () => load({ instant: false }));
 
-  // Load initial route on startup
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => load({ instant: true }));
-  } else {
-    load({ instant: true });
-  }
+  // Load initial route on startup, once the dictionary is there (archive.js has drawn the page by then)
+  const started = () => load({ instant: true });
+  if (window.i18n) window.i18n.ready.then(started, started);
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', started);
+  else started();
 })();

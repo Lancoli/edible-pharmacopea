@@ -418,3 +418,91 @@ window.GRAINES = [
     semis: 'Graines à stratifier au froid plusieurs mois : un arbre de patience.',
     precautions: 'Bien toléré. Choisir des fleurs récoltées loin des routes.' }
 ];
+
+// ---------- English text ----------
+// The French above is the source; the English lives here and is merged into { fr, en } objects read through
+// i18n.pick() (French stays the fallback when an English text is missing).
+(function () {
+  const EN_CABINETS = {
+    aroidees: { nom: 'Aroids', alt: 'Glass cabinet with green neon lights, shelves filled with tubes of aroid cuttings.', sous: 'Araceae · humid tropical forests', texte: 'Monstera, philodendrons, anthuriums. The leaves with holes, the velvets, the variegations that make collections. Green neons, damp sphagnum.' },
+    hoyas: { nom: 'Hoyas & wax plants', alt: 'Glass cabinet with amber neon lights, shelves filled with tubes of hoya cuttings.', sous: 'Apocynaceae · porcelain flowers', texte: 'Leaves as thick as wax, vines that bloom in scented umbels in the evening. Sturdy cuttings that travel well.' },
+    begonias: { nom: 'Begonias & jewels', alt: 'Glass cabinet with blue neon lights, shelves filled with tubes of begonia cuttings.', sous: 'Begoniaceae, Orchidaceae · understorey and terrariums', texte: 'Polka dots, spirals, black leaves and blue sheens. Most live best under a bell jar or in a terrarium: high humidity, soft light.' },
+    curiosites: { nom: 'Cabinet of curiosities', alt: 'Glass cabinet with plum neon lights, shelves filled with tubes of rare and curious plants.', sous: 'Scales, shells, living fossils', texte: 'Plants that climb flat like roof tiles, crocodile-skin ferns, a lineage 400 million years old.' }
+  };
+  const EN_RARITIES = { 1: 'Common', 2: 'Uncommon', 3: 'Rare', 4: 'Very rare', 5: 'Archive specimen' };
+  const EN_SUPPLIES = {
+    sphaigne: { nom: 'Chilean sphagnum', detail: '1 L bag, long fibres' },
+    'porte-tubes': { nom: 'Oak tube rack', detail: '3 slots, brass screws' },
+    etiquettes: { nom: 'Zinc labels', detail: 'Set of 10, to write on with a pencil' },
+    liege: { nom: 'Natural cork board', detail: '30 cm, for scale plants' },
+    gel: { nom: 'Rooting gel', detail: '25 ml bottle' }
+  };
+  const EN_SEEDS = {
+    'graines-camomille': { nom: 'Roman chamomile', detail: 'Packet of about 200 seeds', usage: 'Traditionally as an infusion after a meal: sluggish digestion, mild nervous tension.', semis: 'Sow from March to May, seeds barely covered, full sun.', precautions: 'Avoid if allergic to Asteraceae (daisy, arnica, mugwort…).' },
+    'graines-calendula': { nom: 'Pot marigold', detail: 'Packet of about 40 seeds', usage: 'Flowers in an oil infusion or as a compress: dry skin, minor irritations (external use).', semis: 'Sow in place from April to May; it self-seeds.', precautions: 'Allergy to Asteraceae. External use preferred.' },
+    'graines-lavande': { nom: 'True lavender', detail: 'Packet of about 80 seeds', usage: 'Flower spikes as an infusion or in a sachet by the pillow: mild nervousness, falling asleep.', semis: 'Sow in small pots in spring, slow germination (3 to 6 weeks).', precautions: 'The flowers are not the essential oil: the oil must not be swallowed without advice.' },
+    'graines-mauve': { nom: 'Common mallow', detail: 'Packet of about 100 seeds', usage: 'Flowers as an infusion: sore throat.', semis: 'Sow from April to June, 1 cm deep, part shade or sun.', precautions: 'The mucilage can hinder the absorption of a medicine taken at the same time: leave two hours between them.' },
+    'graines-tilleul': { nom: 'Lime tree', detail: 'Packet of 15 seeds (stratified)', usage: 'Flower clusters as an infusion: mild nervousness, sleep, the onset of a cold.', semis: 'Seeds to stratify in the cold for several months: a tree for the patient.', precautions: 'Well tolerated. Choose flowers picked away from roads.' }
+  };
+  const EN_SPECIMENS = {
+    'thai-constellation': ['Constellation monstera', 'Tissue-culture cultivar, Thailand', 'Cream variegation splashed like stars, stable because it was born in a laboratory. Every leaf is a different sky. The first fenestrations come around the third or fourth leaf.'],
+    gloriosum: ['Velvet philodendron', 'Colombia', 'A creeper: the stem runs along the surface of the substrate and each velvety heart-shaped leaf is traced with ivory veins. Prefer a wide tray to a deep pot.'],
+    warocqueanum: ['Queen anthurium', 'Colombia, humid forests of the Chocó', 'Narrow, hanging leaves in bottle-green velvet. An adult plant exceeds one metre. Epiphyte: sphagnum and air around the roots, never compact soil.'],
+    melanochrysum: ['Black and gold philodendron', 'Colombia, Ecuador', 'Almost black velvet sprinkled with gold flecks you only see in raking light. A climber: give it a moss pole and the leaves double in size at each node.'],
+    'pink-princess': ['Pink princess philodendron', 'Horticultural cultivar', 'Near-black burgundy leaves splashed with candy pink. The pink only holds with light: near a bright window, out of direct sun.'],
+    tetrasperma: ['Mini monstera', 'Thailand, Malaysia', 'It is called a mini monstera, but it is not one. It climbs fast and splits its leaves very early. Often the first tube of a collection.'],
+    'silvery-ann': ['Satin pothos', 'Southeast Asia', 'Matte leaves splashed with silver that shimmer under a lamp. Forgives missed waterings. The ideal tube to give away.'],
+    'cebu-blue': ['Cebu blue pothos', 'Philippines, Cebu island', 'Young, its lance-shaped leaves have a metallic blue sheen. Adult, on a pole, they split like those of a monstera.'],
+    'adansonii-albo': ['Variegated Monstera adansonii', 'Cultivar (species: Central and South America)', 'White variegation in half-moons or marbling, no two leaves alike. The white areas do not photosynthesise: slow growth, bright light essential.'],
+    'spiritus-sancti': ['Holy Spirit philodendron', 'Brazil, Espírito Santo state', 'Only a handful of plants are known in the wild. Narrow, hanging leaves reaching 60 cm. Ours comes from cultivation, never from the forest.'],
+    'krimson-queen': ['Variegated porcelain flower', 'Cultivar (species: East Asia, Australia)', 'Waxy leaves edged in cream, and new shoots come out pink. The umbel flowers smell strongly in the evening. Never cut the old peduncles: it blooms again on them.'],
+    kerrii: ['Heart hoya', 'Southeast Asia', 'The Valentine’s Day heart leaf. Here it is a real cutting with a node: it will make a vine, not just a heart stuck in a pot.'],
+    linearis: ['Needle hoya', 'Himalayas: Nepal, northern India, south-west China', 'Cascades of needle-like leaves covered in fine down. It likes coolness and humidity, and hates the dry air of radiators.'],
+    callistophylla: ['Engraved hoya', 'Borneo', 'Large soft-green leaves crossed by a network of dark veins, like an ink engraving. Pale yellow flowers with a burgundy heart.'],
+    'macrophylla-albo': ['Large-leaved edged hoya', 'Cultivar (species: Southeast Asia)', 'Broad, thick leaves edged in cream that turn pink in the sun. Vigorous and easy, the right sparkle to start with.'],
+    sunrise: ['Sunrise hoya', 'Horticultural hybrid', 'In full light its leaves turn coppery red, like a sunrise. Scented pink umbels.'],
+    imperialis: ['Imperial hoya', 'Borneo, Malay Peninsula', 'The largest flowers of the genus: up to 8 cm, purple with a cream crown. A demanding vine that wants constant warmth. Back with the November arrival.'],
+    'dischidia-ovata': ['Watermelon dischidia', 'Australia (Queensland), New Guinea', 'Small leaves striped like a watermelon. A light epiphyte: it goes from the tube to a cork plaque without a hitch.'],
+    'ceropegia-variegata': ['Variegated string of hearts', 'Cultivar (species: southern Africa)', 'The necklace of hearts, variegated pink and cream. Grows as a curtain, roots in a few days in water.'],
+    clemensiorum: ['Clemens’ hoya', 'Borneo, highland forests', 'Giant leaves close to 30 cm, veined like a map. Few collectors in Europe own a healthy clone. This one has three nodes and two leaves.'],
+    maculata: ['Polka-dot begonia', 'Cultivar (species: Brazil)', 'Angel-wing leaves, olive green with silver dots and blood-red undersides. Clusters of white flowers almost all year.'],
+    pavonina: ['Peacock begonia', 'Malaysia, Cameron Highlands', 'In soft light its leaves turn electric blue. It is their chloroplasts, called iridoplasts, that reflect the blue. Terrarium essential.'],
+    amphioxus: ['Amphioxus begonia', 'Borneo, Sabah', 'Narrow blade-like leaves, speckled and edged in red. Resting on its stem, it looks like an insect. Terrarium, soft light.'],
+    escargot: ['Snail begonia', 'Horticultural cultivar', 'Silver and green spirals that coil like a shell. A leaf fragment laid on damp substrate is enough to make a new plant.'],
+    darthvaderiana: ['Sarawak black begonia', 'Borneo, Sarawak', 'Black, almost matte leaves with a barely reddish centre. It lives in the gloom of the understorey: terrarium and soft light.'],
+    ferox: ['Fierce begonia', 'China (Guangxi), Vietnam', 'Bumpy leaves covered in pointed apple-green blisters on an almost black background. Despite its name, it does not sting.'],
+    'silver-skies': ['Silver flame violet', 'Cultivar (species: tropical South America)', 'Silvery velvet with bronze edges, small bright red flowers. It sends out stolons that can be rooted endlessly.'],
+    pemphidius: ['Embossed nautilocalyx', 'Peru', 'Embossed, coppery leaves, like paper crumpled then unfolded. An understorey plant, it wants strong humidity.'],
+    ludisia: ['Jewel orchid', 'Southeast Asia, southern China', 'An orchid grown for its leaves: burgundy velvet streaked with pink veins. It roots from stem pieces.'],
+    'macodes-petola': ['Golden-veined jewel orchid', 'Indonesia, Philippines, Malaysia', 'Its veins catch the light like gold thread, a living circuit laid on green velvet. A true bell-jar plant: constant humidity, never sun.'],
+    marcgravia: ['Scale-leaf marcgravia', 'Puerto Rico', 'A “scale” plant: its juvenile leaves press against their support like tiles. Let it climb a damp wooden board.'],
+    cryptantha: ['Shield-leaf rhaphidophora', 'Papua New Guinea', 'Silver leaves veined in dark, pressed flat on their board like a shield. Slow at first, then it takes off.'],
+    dubia: ['Monstera dubia, juvenile form', 'Central and South America', 'Young, it climbs flat with silver-marbled leaves. Adult, it lifts off and its leaves get holes. Here, it is delivered at the scale stage.'],
+    'piper-crocatum': ['Pink pepper vine', 'Peru', 'An ornamental pepper: deep green heart-shaped leaves, silvery pink veins, purple undersides. A supple vine, easy in a hanging pot.'],
+    prostrata: ['String of turtles', 'Brazil', 'Round leaves a few millimetres wide, marbled like a shell. It grows as a carpet or a cascade. Water sparingly.'],
+    selaginella: ['Peacock spikemoss', 'Southeast Asia', 'Neither fern nor moss, but a lineage more than 400 million years old. In the shade, its fronds turn iridescent peacock blue.'],
+    nanouk: ['Rainbow wandering jew', 'Horticultural cultivar', 'Pink, cream and green stripes on a fleshy stem. Grows fast and forgives everything. The tube you slip into the crate for the road.'],
+    crocodyllus: ['Crocodile fern', 'Cultivar (species: Southeast Asia)', 'A strap-like frond, embossed and netted like reptile leather. Delivered as a rhizome division with its roots.'],
+    'moon-valley': ['Moon valley pilea', 'Cultivar (species: Central and South America)', 'Leaves embossed like a lunar surface, apple green carved with bronze veins. Perfect in a terrarium.'],
+    'obliqua-peru': ['Monstera obliqua', 'Peru, Amazonia', 'The leaf with more holes than blade. Thin as tissue paper, slow, it demands greenhouse humidity. Often imitated, rarely sold under its true name.'],
+    mint: ['Mint monstera', 'Horticultural cultivar', 'A mint-green variegation, almost phosphorescent, covering the leaf in patches. Very few stable plants circulate in Europe.'],
+    'ace-of-spades': ['Ace of spades anthurium', 'Horticultural hybrid', 'Spade-shaped leaves, black-green velvet and silver veins. A collector’s hybrid that does well indoors.']
+  };
+
+  const both = (fr, en) => (en == null ? fr : { fr, en });
+  const lookup = (list, map, keys) => list.forEach((x) => {
+    const e = map[x.id];
+    if (e) keys.forEach((k) => { x[k] = both(x[k], e[k]); });
+  });
+  lookup(window.ARMOIRES, EN_CABINETS, ['nom', 'alt', 'sous', 'texte']);
+  lookup(window.FOURNITURES, EN_SUPPLIES, ['nom', 'detail']);
+  lookup(window.GRAINES, EN_SEEDS, ['nom', 'detail', 'usage', 'semis', 'precautions']);
+  [].concat(window.SPECIMENS, window.TIROIR_SECRET).forEach((p) => {
+    const e = EN_SPECIMENS[p.id];
+    if (!e) return;
+    p.fr = both(p.fr, e[0]);
+    if (typeof p.origine === 'string') p.origine = both(p.origine, e[1]);
+    if (typeof p.texte === 'string') p.texte = both(p.texte, e[2]);
+  });
+  Object.keys(window.RARETES).forEach((k) => { window.RARETES[k].nom = both(window.RARETES[k].nom, EN_RARITIES[k]); });
+})();

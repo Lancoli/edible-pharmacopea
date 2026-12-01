@@ -78,10 +78,10 @@
         <div class="choix-armoires" id="choix-armoires" role="tablist" aria-label="Choisir une armoire" data-i18n-attr="aria-label:cabinet.choose"></div>
         <button type="button" class="fleche" data-pas="1" aria-label="Armoire suivante" data-i18n-attr="aria-label:cabinet.next">›</button>
         <!-- filters and search hidden for now (ticket #30): visitors wander through the collection -->
-        <div class="filtres" id="filtres" role="group" aria-label="Montrer dans l'armoire" hidden></div>
+        <div class="filtres" id="filtres" role="group" aria-label="Montrer dans l'armoire" data-i18n-attr="aria-label:filter.label" hidden></div>
         <div class="recherche" hidden>
-          <label for="recherche" class="etiquette-champ">Chercher un nom</label>
-          <input id="recherche" type="search" autocomplete="off" placeholder="Chercher : Hoya, velours…" aria-controls="recherche-res">
+          <label for="recherche" class="etiquette-champ" data-i18n="search.label">Chercher un nom</label>
+          <input id="recherche" type="search" autocomplete="off" placeholder="Chercher : Hoya, velours…" data-i18n-attr="placeholder:search.placeholder" aria-controls="recherche-res">
           <ul class="recherche-res" id="recherche-res" role="listbox" hidden></ul>
         </div>
       </div>
