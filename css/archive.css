@@ -1602,5 +1602,5 @@ dialog.vue .grainotheque { padding-block: 30px 50px; }
 }
 
 /* Skip link: off-screen, visible on keyboard focus */
-.evitement { position: fixed; top: 8px; left: 8px; z-index: 7; padding: 8px 14px; background: var(--parchemin); color: var(--encre); transform: translateY(-200%); }
+.evitement { position: fixed; top: 8px; left: 8px; z-index: 7; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; background: var(--parchemin); color: var(--encre); transform: translateY(-200%); }
 .evitement:focus-visible { transform: none; }
