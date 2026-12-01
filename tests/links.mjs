@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { root, test, done } from './lib.mjs';
 
-const pages = ['index.html', '404.html'];
+const pages = ['index.html', '404.html', 'confidentialite.html'];
 
 for (const page of pages) {
   test(`${page}: local src/href targets exist`, () => {
