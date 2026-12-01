@@ -17,7 +17,7 @@ Visitor page: [`confidentialite.html`](../confidentialite.html) (linked from the
 - **Consent**: nothing personal is collected, so no banner.
 - **Erasure**: everything a visitor creates lives in their browser; clearing the site data erases it. Any
   request: the contact page (`../Lancoli/contact.html`).
-- **Third parties**: no font, script or image from another domain (the fonts are self-hosted in `assets/fonts/`).
+- **Third parties**: no font, script or image from another domain (the interface uses the system font stack).
 
 ## For the owner, before payment is wired (N3 goal)
 
