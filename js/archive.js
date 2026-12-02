@@ -670,7 +670,7 @@
   function quarantineDrawer() {
     openDrawer(`<h2 id="tiroir-titre">${tr('quarantine.title')}</h2><p>${tr('quarantine.lead')}</p>
       <div class="decompte" id="decompte"></div>
-      <form class="rappel" id="form-rappel"><label class="etiquette-champ" for="rappel-mail" hidden>${tr('form.email')}</label><input id="rappel-mail" type="email" placeholder="${tr('quarantine.placeholder')}" autocomplete="email" required><button type="submit" class="btn">${tr('quarantine.notify')}</button></form>`, 'quarantaine');
+      <form class="rappel" id="form-rappel"><input id="rappel-mail" type="email" aria-label="${tr('form.email')}" placeholder="${tr('quarantine.placeholder')}" autocomplete="email" required><button type="submit" class="btn">${tr('quarantine.notify')}</button></form>`, 'quarantaine');
     const refresh = () => {
       const el = $('#decompte');
       if (!el) return clearInterval(timer);
