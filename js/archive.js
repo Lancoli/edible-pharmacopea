@@ -758,7 +758,7 @@
 
   function cellHtml(p, isHidden) {
     if (isHidden) {
-      return `<div class="case cachee" aria-label="${tr('herb.secret')}"><span class="case-num">··</span>${Drawing.pressee({ id: p.id, dessin: { forme: 'ovale', w: .5 } }, false)}<span class="case-nom">? ? ?</span></div>`;
+      return `<div class="case cachee" role="img" aria-label="${tr('herb.secret')}"><span class="case-num">··</span>${Drawing.pressee({ id: p.id, dessin: { forme: 'ovale', w: .5 } }, false)}<span class="case-nom">? ? ?</span></div>`;
     }
     const n = state.herbier[p.id] || 0;
     return `<button type="button" class="case${n ? ' possede' : ''}${p.eclat ? ' eclat' : ''}" data-ouvrir="${p.id}" aria-label="${escapeHtml(nameText(p))}, ${tr(n ? 'herb.owned' : 'herb.missing')}">
