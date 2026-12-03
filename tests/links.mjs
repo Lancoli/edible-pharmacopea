@@ -36,7 +36,7 @@ test('index.html: internal anchors point to existing ids', () => {
 test('index.html: has lang, title and viewport', () => {
   const html = readFileSync(join(root, 'index.html'), 'utf-8');
   if (!/<html[^>]*\blang=/.test(html)) throw new Error('missing lang');
-  if (!/<title>[^<]+<\/title>/.test(html)) throw new Error('missing title');
+  if (!/<title[^>]*>[^<]+<\/title>/.test(html)) throw new Error('missing title');
   if (!html.includes('name="viewport"')) throw new Error('missing viewport');
 });
 
