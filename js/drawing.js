@@ -1,5 +1,5 @@
 // Drawing the specimens: tubes, bell jars, pressed leaves.
-// Everything is generated as SVG from each plant's "dessin" sheet,
+// Everything is generated as SVG from each plant's "drawing" sheet,
 // with randomness seeded by the id so that each tube is always the same.
 (function () {
   'use strict';
@@ -47,7 +47,7 @@
   function patterns(d, w, r, ctx) {
     const mc = d.mc || '#efe6c8';
     let s = '';
-    for (const m of d.motif || []) {
+    for (const m of d.pattern || []) {
       switch (m) {
         case 'nervures': {
           s += `<path d="M0 -.04L0 -.96" stroke="${mc}" stroke-width=".022" opacity=".85"/>`;
@@ -137,7 +137,7 @@
         case 'bord-rouge': {
           const g = newId('bd');
           ctx.defs.push(`<linearGradient id="${g}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${mc}"/><stop offset="1" stop-color="${d.mc2 || mc}"/></linearGradient>`);
-          s += `<path d="${shape(d.forme === 'perles' ? (d.feuille || 'coeur') : d.forme, w)}" fill="none" stroke="url(#${g})" stroke-width="${m === 'bord' ? .13 : .06}"/>`;
+          s += `<path d="${shape(d.shape === 'perles' ? (d.leafShape || 'coeur') : d.shape, w)}" fill="none" stroke="url(#${g})" stroke-width="${m === 'bord' ? .13 : .06}"/>`;
           break;
         }
         case 'iris': {
@@ -216,10 +216,10 @@
 
   function leaf(d, x, y, angle, long, ctx, r, opts = {}) {
     const w = (opts.w || d.w || .5);
-    const fo = opts.forme || (d.forme === 'perles' ? (d.feuille || 'coeur') : d.forme);
+    const fo = opts.shape || (d.shape === 'perles' ? (d.leafShape || 'coeur') : d.shape);
     const path = shape(fo, w);
     const gid = newId('fg');
-    const c = opts.couleur || d.c, c2 = opts.couleur2 || d.c2 || d.c;
+    const c = opts.color || d.c, c2 = opts.color2 || d.c2 || d.c;
     ctx.defs.push(`<linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`);
     const clip = newId('fc');
     ctx.defs.push(`<clipPath id="${clip}"><path d="${path}"/></clipPath>`);
@@ -252,26 +252,26 @@
     }
 
     const folds = `<path d="M0 0L0 -1.05L2 -1.05L2 .1Z" fill="#000" opacity="${opts.plat ? .06 : .18}"/>`;
-    const shine = d.motif && d.motif.includes('velours')
+    const shine = d.pattern && d.pattern.includes('velours')
       ? `<path d="M0 -.1C${f(-w * .2)} -.4 ${f(-w * .2)} -.7 0 -.95" stroke="#fff" stroke-width=".12" opacity=".06" fill="none"/>`
-      : `<path d="M${f(-w * .35)} -.15C${f(-w * .55)} -.45 ${f(-w * .45)} -.7 ${f(-w * .1)} -.9" stroke="#fff" stroke-width=".07" opacity="${d.motif && d.motif.includes('epais') ? .28 : .14}" fill="none" stroke-linecap="round"/>`;
+      : `<path d="M${f(-w * .35)} -.15C${f(-w * .55)} -.45 ${f(-w * .45)} -.7 ${f(-w * .1)} -.9" stroke="#fff" stroke-width=".07" opacity="${d.pattern && d.pattern.includes('epais') ? .28 : .14}" fill="none" stroke-linecap="round"/>`;
     const vein = `<path d="M0 -.02L0 -.95" stroke="${opts.nervure || 'rgba(255,255,240,.28)'}" stroke-width=".018"/>`;
 
     return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(angle)}) scale(${f(long)})"><g${mask}>`
       + `<path d="${path}" fill="url(#${gid})"/>`
-      + `<g clip-path="url(#${clip})">${opts.revers ? '' : patterns(d, w, r, ctx)}${folds}${shine}</g>`
-      + `${opts.revers ? '' : vein}</g></g>`;
+      + `<g clip-path="url(#${clip})">${opts.back ? '' : patterns(d, w, r, ctx)}${folds}${shine}</g>`
+      + `${opts.back ? '' : vein}</g></g>`;
   }
 
   // ---------- The plant, inside a given area ----------
   // z = { cx, base, haut, l (available width), s (scale) }
 
   function plant(p, z, ctx) {
-    const d = p.dessin, r = seededRandom(p.id), s = z.s;
+    const d = p.drawing, r = seededRandom(p.id), s = z.s;
     let o = '';
-    const stem = d.tige || '#5d6b3a';
+    const stem = d.stem || '#5d6b3a';
 
-    if (d.forme === 'ecaille') {
+    if (d.shape === 'ecaille') {
       // wooden board, leaves laid flat like tiles
       const pw = 9 * s, top = z.haut + 4 * s;
       o += `<rect x="${f(z.cx - pw / 2)}" y="${f(top)}" width="${f(pw)}" height="${f(z.base - top + 6 * s)}" rx="${f(1.2 * s)}" fill="#5b3e26"/>`;
@@ -285,7 +285,7 @@
       return o;
     }
 
-    if (d.forme === 'fronde') {
+    if (d.shape === 'fronde') {
       for (let k = 0; k < (d.n || 3); k++) {
         const a = (k - 1) * 22 + (r() - .5) * 8;
         const L = (z.base - z.haut) * (.72 + r() * .2);
@@ -297,18 +297,18 @@
           const t = i / step, u = 1 - t;
           const x = u * u * z.cx + 2 * u * t * mx + t * t * ex, y = u * u * z.base + 2 * u * t * my + t * t * ey;
           const size = (1 - t * .7) * 7 * s;
-          for (const c of [1, -1]) o += leaf(d, x, y, a + c * 62, size, ctx, r, { w: .38, forme: 'ovale' });
+          for (const c of [1, -1]) o += leaf(d, x, y, a + c * 62, size, ctx, r, { w: .38, shape: 'ovale' });
         }
       }
       return o;
     }
 
-    if (d.forme === 'perles') {
+    if (d.shape === 'perles') {
       // stem that rises then falls, leaves in pairs
       const n = d.n || 8;
       const hx = z.cx + (r() < .5 ? -1 : 1) * z.l * .18, hy = z.haut + 6 * s;
       const fx = z.cx + (hx > z.cx ? 1 : -1) * z.l * .32, fy = z.base - (z.base - z.haut) * .25;
-      o += `<path d="M${f(z.cx)} ${f(z.base)}C${f(z.cx)} ${f(hy)} ${f(hx)} ${f(hy - 6 * s)} ${f(fx)} ${f(fy)}" stroke="${d.tige || '#7a5a6a'}" stroke-width="${f(.7 * s)}" fill="none"/>`;
+      o += `<path d="M${f(z.cx)} ${f(z.base)}C${f(z.cx)} ${f(hy)} ${f(hx)} ${f(hy - 6 * s)} ${f(fx)} ${f(fy)}" stroke="${d.stem || '#7a5a6a'}" stroke-width="${f(.7 * s)}" fill="none"/>`;
       for (let i = 1; i <= n; i++) {
         const t = i / (n + .5), u = 1 - t;
         const x = u * u * u * z.cx + 3 * u * u * t * z.cx + 3 * u * t * t * hx + t * t * t * fx;
@@ -321,7 +321,7 @@
 
     // classic stem, alternate nodes
     const n = d.n || 3;
-    const thin = d.forme === 'aiguille';
+    const thin = d.shape === 'aiguille';
     const h = (z.base - z.haut) * (d.h || (thin ? .85 : .64));
     const sway = (r() - .5) * 8 * s;
     const sx = z.cx, sy = z.base, ex = z.cx + sway, ey = z.base - h, qx = z.cx - sway * 1.2, qy = z.base - h * .5;
@@ -341,7 +341,7 @@
       const petiole = thin ? 0 : 5 * s;
       const px = x + Math.sin(ang * Math.PI / 180) * petiole, py = y - Math.cos(ang * Math.PI / 180) * petiole;
       if (petiole) o += `<path d="M${f(x)} ${f(y)}L${f(px)} ${f(py)}" stroke="${stem}" stroke-width="${f(1 * s)}"/>`;
-      if (d.revers && i === 0) o += leaf(d, px, py, ang, long * .8, ctx, r, { couleur: d.revers, couleur2: d.revers, revers: true });
+      if (d.back && i === 0) o += leaf(d, px, py, ang, long * .8, ctx, r, { color: d.back, color2: d.back, back: true });
       else o += leaf(d, px, py, ang, long, ctx, r);
       if (thin) o += leaf(d, x, y, -ang, long * .9, ctx, r);
       sideSign = -sideSign;
@@ -385,7 +385,7 @@
     ctx.defs.push(`<linearGradient id="${id}v" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".12" stop-color="#fff" stop-opacity=".04"/><stop offset=".7" stop-color="#fff" stop-opacity=".02"/><stop offset=".92" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>`);
     ctx.defs.push(`<linearGradient id="${id}b" x1="0" x2="1"><stop offset="0" stop-color="#8a6a44"/><stop offset=".35" stop-color="#c49a66"/><stop offset=".7" stop-color="#a47a4a"/><stop offset="1" stop-color="#6a4a2a"/></linearGradient>`);
 
-    const midType = mystery ? 'sphaigne' : (p.dessin.milieu || 'sphaigne');
+    const midType = mystery ? 'sphaigne' : (p.drawing.medium || 'sphaigne');
     const midTop = midType === 'sphaigne' ? 172 : 150;
     ctx.defs.push(`<radialGradient id="${id}e" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#e8fff0" stop-opacity=".16"/><stop offset="1" stop-color="#bfe0d0" stop-opacity=".04"/></radialGradient>`);
     let mainBody = '';
@@ -412,8 +412,8 @@
       mainBody += `<g transform="translate(30 ${midTop + 15})"><rect x="-11" y="-6" width="22" height="12" fill="#e8dcc0" opacity=".93"/><text y="2.6" text-anchor="middle" font-family="ui-monospace, monospace" font-size="6.2" fill="#3a2a1a">${mystery ? '· · ·' : 'N°' + String(p.n).padStart(2, '0')}</text></g>`;
     }
     // lip, cork stopper and wax
-    const wax = mystery ? '#3a3a3a' : (p.eclat ? `url(#${id}i)` : WAX[p.rarete]);
-    if (p.eclat && !mystery) ctx.defs.push(`<linearGradient id="${id}i" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f2c4e8"/><stop offset=".3" stop-color="#9ad8f0"/><stop offset=".6" stop-color="#c8f0b0"/><stop offset="1" stop-color="#f0d890"/><animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient>`);
+    const wax = mystery ? '#3a3a3a' : (p.sparkle ? `url(#${id}i)` : WAX[p.rarity]);
+    if (p.sparkle && !mystery) ctx.defs.push(`<linearGradient id="${id}i" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f2c4e8"/><stop offset=".3" stop-color="#9ad8f0"/><stop offset=".6" stop-color="#c8f0b0"/><stop offset="1" stop-color="#f0d890"/><animateTransform attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient>`);
     mainBody += `<rect x="${x0 - 2.5}" y="${top - 3}" width="${x1 - x0 + 5}" height="5" rx="2.5" fill="rgba(230,250,240,.32)"/>`;
     mainBody += `<path d="M14 6H46L45 31H15Z" fill="url(#${id}b)"/>`;
     for (let i = 0; i < 12; i++) mainBody += `<circle cx="${f(16 + r() * 28)}" cy="${f(8 + r() * 21)}" r="${f(.4 + r() * .7)}" fill="#5a3a1a" opacity=".55"/>`;
@@ -463,17 +463,17 @@
   function pressed(p, owned) {
     const ctx = { defs: [] };
     const r = seededRandom(p.id + 'herbier');
-    const d = p.dessin;
-    const fo = d.forme === 'perles' ? (d.feuille || 'coeur') : (d.forme === 'fronde' || d.forme === 'aiguille' ? 'lance' : d.forme);
-    const w = d.forme === 'aiguille' ? .14 : d.forme === 'fronde' ? .35 : (d.w || .5);
+    const d = p.drawing;
+    const fo = d.shape === 'perles' ? (d.leafShape || 'coeur') : (d.shape === 'fronde' || d.shape === 'aiguille' ? 'lance' : d.shape);
+    const w = d.shape === 'aiguille' ? .14 : d.shape === 'fronde' ? .35 : (d.w || .5);
     // the leaf must fit in the cell, whatever its width
     const scaleN = Math.round(Math.min(74, 40 / (1.15 * w)));
     const bottomY = 92 - (74 - scaleN) * .35;
     if (!owned) {
       return `<svg viewBox="0 0 100 110" aria-hidden="true" focusable="false"><g transform="translate(52 ${f(bottomY)}) rotate(-8) scale(${scaleN})"><path d="${shape(fo, w)}" fill="none" stroke="currentColor" stroke-width="${f(.9 / scaleN)}" stroke-dasharray="${f(2.2 / scaleN)} ${f(1.8 / scaleN)}"/><path d="M0 .1L0 -.9" stroke="currentColor" stroke-width="${f(.6 / scaleN)}" stroke-dasharray="${f(1.5 / scaleN)} ${f(1.5 / scaleN)}"/></g></svg>`;
     }
-    const mainBody = leaf(Object.assign({}, d, { forme: fo }), 52, bottomY, -8, scaleN, ctx, r, { w, forme: fo, plat: true });
-    return `<svg viewBox="0 0 100 110" aria-hidden="true" focusable="false"><defs>${ctx.defs.join('')}</defs><path d="M52 ${f(bottomY)}L54 108" stroke="${d.tige || '#5d6b3a'}" stroke-width="1.6"/>${mainBody}<rect x="34" y="99" width="20" height="7" fill="#efe4c8" opacity=".75" transform="rotate(-6 44 102)"/></svg>`;
+    const mainBody = leaf(Object.assign({}, d, { shape: fo }), 52, bottomY, -8, scaleN, ctx, r, { w, shape: fo, plat: true });
+    return `<svg viewBox="0 0 100 110" aria-hidden="true" focusable="false"><defs>${ctx.defs.join('')}</defs><path d="M52 ${f(bottomY)}L54 108" stroke="${d.stem || '#5d6b3a'}" stroke-width="1.6"/>${mainBody}<rect x="34" y="99" width="20" height="7" fill="#efe4c8" opacity=".75" transform="rotate(-6 44 102)"/></svg>`;
   }
 
   window.Drawing = { tube, cloche: bellJar, pressee: pressed };

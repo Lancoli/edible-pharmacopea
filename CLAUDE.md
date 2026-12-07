@@ -9,9 +9,11 @@ Shared rules: [../CLAUDE.md](../CLAUDE.md).
 - **Payment is not wired**: nothing in the interface may suggest that one can pay until it is. Wiring it (payment,
   terms of sale) is the N3 goal (`jalons.json`).
 - `*.avant-*` files are backups: never served (excluded from the image), to be archived in `_archive/`.
-- **Languages**: code, comments and docs in English. The interface is French; the data globals (`window.ARMOIRES`,
-  `SPECIMENS`…) and their keys (`nom`, `soins`, `dessin`…) stay French (the interface texts are already in `i18n/fr.json` and `i18n/en.json`).
-  The storage key `archive-botanique-v1` is kept: visitors' carts and herbariums live under it.
+- **Languages**: code, comments and docs in English, data keys included (`name`, `care`, `drawing`…, per
+  [../docs/i18n.md](../docs/i18n.md)). The interface is French: texts live in `i18n/fr.json` and `i18n/en.json`, content data in
+  `{ fr, en }` objects read with `i18n.pick()`. The data globals (`window.ARMOIRES`, `SPECIMENS`…) keep their names.
+  The storage key `archive-botanique-v1` is kept: visitors' carts and herbariums live under it, and the old French
+  keys inside it (`panier`, `herbier`, `qte`…) are still read (soft migration in `archive.js`).
 
 ## Check
 

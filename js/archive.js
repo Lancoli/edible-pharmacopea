@@ -27,9 +27,9 @@
   const isGoods = (format) => format === 'fourniture' || format === 'graine';
   // Cuttings are no longer sold as such: common ones are gifts slipped into a seed order,
   // the rare ones (4 and 5) stay as collector's pieces, on sale.
-  const isGift = (p) => !p.secret && p.rarete <= 3;
-  const seedsInCart = () => state.panier.some((l) => l.format === 'graine');
-  const giftInCart = () => state.panier.some((l) => l.format === 'cadeau');
+  const isGift = (p) => !p.secret && p.rarity <= 3;
+  const seedsInCart = () => state.cart.some((l) => l.format === 'graine');
+  const giftInCart = () => state.cart.some((l) => l.format === 'cadeau');
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
@@ -41,27 +41,33 @@
   const DRAWER_THRESHOLD = 5;
   const FREE_SHIPPING = 75, SHIPPING = 7.9;
   const QUARANTINE_END = new Date(2026, 10, 14, 18, 0);
-  const TIERS = [{ seve: 100, cle: 'tier.1' }, { seve: 250, cle: 'tier.2' }, { seve: 500, cle: 'tier.3' }];
+  const TIERS = [{ sap: 100, key: 'tier.1' }, { sap: 250, key: 'tier.2' }, { sap: 500, key: 'tier.3' }];
   const ROMAN_NUMERALS = ['I', 'II', 'III'];
 
   // ---------- State, stored in this browser ----------
 
   const STORE_KEY = 'archive-botanique-v1';
-  const state = { armoire: 0, neons: true, filtre: 'tout', panier: [], herbier: {}, pris: {}, seve: 0, rappels: [] };
+  const state = { cabinet: 0, neons: true, filter: 'tout', cart: [], herbarium: {}, taken: {}, sap: 0, reminders: [] };
+  // Storage written before the keys went English: both forms are read, only the new one is written.
+  const OLD_KEYS = { armoire: 'cabinet', panier: 'cart', herbier: 'herbarium', pris: 'taken', seve: 'sap', rappels: 'reminders' };
   try {
     const stored = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (stored && typeof stored === 'object') Object.assign(state, stored);
+    if (stored && typeof stored === 'object') {
+      for (const [old, key] of Object.entries(OLD_KEYS)) if (stored[key] === undefined && stored[old] !== undefined) stored[key] = stored[old];
+      for (const key of Object.keys(OLD_KEYS).map((o) => OLD_KEYS[o]).concat('neons')) if (stored[key] !== undefined) state[key] = stored[key];
+    }
   } catch (e) { /* storage unavailable: start from scratch */ }
-  if (!(state.armoire >= 0 && state.armoire < A.length)) state.armoire = 0;
-  state.panier = (state.panier || []).filter((l) => byId[l.id] || goodsById[l.id]);
+  if (!(state.cabinet >= 0 && state.cabinet < A.length)) state.cabinet = 0;
+  state.cart = (Array.isArray(state.cart) ? state.cart : []).map((l) => (l.qty === undefined && l.qte !== undefined ? { id: l.id, format: l.format, qty: l.qte } : l));
+  state.cart = (state.cart || []).filter((l) => byId[l.id] || goodsById[l.id]);
   // Old carts: a common cutting priced as a cutting is no longer sold
-  state.panier = state.panier.filter((l) => isGoods(l.format) || l.format === 'cadeau' || !isGift(byId[l.id]));
-  if (!seedsInCart()) state.panier = state.panier.filter((l) => l.format !== 'cadeau');
+  state.cart = state.cart.filter((l) => isGoods(l.format) || l.format === 'cadeau' || !isGift(byId[l.id]));
+  if (!seedsInCart()) state.cart = state.cart.filter((l) => l.format !== 'cadeau');
 
   function save() {
     try {
-      const { armoire: cabinet, neons, panier: cart, herbier: herbarium, pris: taken, seve: sap, rappels: reminders } = state;
-      localStorage.setItem(STORE_KEY, JSON.stringify({ armoire: cabinet, neons, panier: cart, herbier: herbarium, pris: taken, seve: sap, rappels: reminders }));
+      const { cabinet, neons, cart, herbarium, taken, sap, reminders } = state;
+      localStorage.setItem(STORE_KEY, JSON.stringify({ cabinet, neons, cart, herbarium, taken, sap, reminders }));
     } catch (e) { /* never mind */ }
   }
 
@@ -74,10 +80,10 @@
   const stripAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const number = (p) => tr('num', { n: String(p.n).padStart(2, '0') });
 
-  const stock = (p) => Math.max(0, p.stock - (state.pris[p.id] || 0));
-  const inCart = (id) => state.panier.filter((l) => l.id === id).reduce((t, l) => t + l.qte, 0);
-  const ownedList = () => ALL_SPECIMENS.filter((p) => state.herbier[p.id] > 0);
-  const ownedCount = () => S.filter((p) => state.herbier[p.id] > 0).length;
+  const stock = (p) => Math.max(0, p.stock - (state.taken[p.id] || 0));
+  const inCart = (id) => state.cart.filter((l) => l.id === id).reduce((t, l) => t + l.qty, 0);
+  const ownedList = () => ALL_SPECIMENS.filter((p) => state.herbarium[p.id] > 0);
+  const ownedCount = () => S.filter((p) => state.herbarium[p.id] > 0).length;
   const drawerOpen = () => ownedCount() >= DRAWER_THRESHOLD;
 
   function nameHtml(p) {
@@ -87,8 +93,8 @@
 
   function rarityHtml(p) {
     let pips = '';
-    for (let i = 1; i <= 5; i++) pips += `<i class="${i <= p.rarete ? 'on' : ''}"></i>`;
-    return `<span class="rarete r${p.rarete}"><span class="pips" aria-hidden="true">${pips}</span><span class="rarete-nom">${pick(R[p.rarete].nom)}</span></span>`;
+    for (let i = 1; i <= 5; i++) pips += `<i class="${i <= p.rarity ? 'on' : ''}"></i>`;
+    return `<span class="rarete r${p.rarity}"><span class="pips" aria-hidden="true">${pips}</span><span class="rarete-nom">${pick(R[p.rarity].name)}</span></span>`;
   }
 
   function stockText(p) {
@@ -101,9 +107,9 @@
 
   function placeText(p) {
     if (p.secret) return tr('place.secret');
-    const a = A[p.armoire];
-    if (p.place[0] === 'cloche') return tr('place.bell', { num: a.numero });
-    return tr('place.shelf', { num: a.numero, shelf: ROMAN_NUMERALS[p.place[0] - 1] });
+    const a = A[p.cabinet];
+    if (p.place[0] === 'cloche') return tr('place.bell', { num: a.numeral });
+    return tr('place.shelf', { num: a.numeral, shelf: ROMAN_NUMERALS[p.place[0] - 1] });
   }
 
   function nextShipping() {
@@ -115,11 +121,11 @@
   const isWinter = () => [10, 11, 0, 1, 2].includes(new Date().getMonth());
 
   function isMatch(p) {
-    switch (state.filtre) {
+    switch (state.filter) {
       case 'dispo': return stock(p) > 0;
-      case 'eclat': return !!p.eclat;
-      case 'petit': return p.prix < 20;
-      case 'rare': return p.rarete >= 3;
+      case 'eclat': return !!p.sparkle;
+      case 'petit': return p.price < 20;
+      case 'rare': return p.rarity >= 3;
       default: return true;
     }
   }
@@ -160,7 +166,7 @@
   function ariaSpec(p) {
     // Starts with the visible label text (N° and the sold-out badge) so the name matches what is seen.
     const out = !stock(p);
-    return `${number(p).replace(/ /g, '')}${out ? ' ' + tr('stock.out') : ''}, ${nameText(p)}, ${pick(R[p.rarete].nom)}${p.eclat ? ', ' + tr('spec.sparkle') : ''}, ${isGift(p) ? tr('spec.giftNoSale') : tr('spec.collector', { price: euros(p.prix) })}${out ? '' : ', ' + stockText(p)}`;
+    return `${number(p).replace(/ /g, '')}${out ? ' ' + tr('stock.out') : ''}, ${nameText(p)}, ${pick(R[p.rarity].name)}${p.sparkle ? ', ' + tr('spec.sparkle') : ''}, ${isGift(p) ? tr('spec.giftNoSale') : tr('spec.collector', { price: euros(p.price) })}${out ? '' : ', ' + stockText(p)}`;
   }
 
   // ---------- The cabinet ----------
@@ -168,7 +174,7 @@
   const cabinetEl = $('#armoire'), imgEl = $('#armoire-img'), contentEl = $('#contenu');
 
   function renderCabinet() {
-    const specs = S.filter((p) => p.armoire === state.armoire);
+    const specs = S.filter((p) => p.cabinet === state.cabinet);
     let h = '';
     for (const e of [1, 2, 3]) {
       h += `<div class="ratelier" style="bottom:${100 - SHELVES[e]}%"><span class="socle"></span><span class="pied g"></span><span class="pied d"></span><span class="rail"></span></div>`;
@@ -178,14 +184,14 @@
     h += ornament('bocal', 83, SHELVES[3], 5.6);
 
     for (const p of specs) {
-      const classes = `${p.eclat ? ' eclat' : ''}${stock(p) ? '' : ' epuise'}${isMatch(p) ? '' : ' estompe'}`;
+      const classes = `${p.sparkle ? ' eclat' : ''}${stock(p) ? '' : ' epuise'}${isMatch(p) ? '' : ' estompe'}`;
       if (p.place[0] === 'cloche') {
         h += `<div class="faisceau" style="top:62.4%;height:${BELL_JAR.base - 62.4 - 6}%"></div>`;
         h += `<button type="button" class="cloche-btn${classes}" data-id="${p.id}" style="left:${BELL_JAR.x}%;bottom:${100 - BELL_JAR.base}%" aria-label="${escapeHtml(tr('spec.bellAria', { spec: ariaSpec(p) }))}">${Drawing.cloche(p)}</button>`;
         h += `<span class="cartel" style="left:50%;top:76.9%">${tr('cab.cartel')}</span>`;
       } else {
         const [e, c] = p.place;
-        h += `<button type="button" class="tube r${p.rarete}${classes}" data-id="${p.id}" style="left:${COLUMNS[c]}%;bottom:${100 - SHELVES[e]}%" aria-label="${escapeHtml(ariaSpec(p))}"><span class="halo"></span>${Drawing.tube(p)}${p.eclat ? glitter(p) : ''}${stock(p) ? '' : ` <span class="badge-epuise">${tr('stock.out')}</span>`}</button>`;
+        h += `<button type="button" class="tube r${p.rarity}${classes}" data-id="${p.id}" style="left:${COLUMNS[c]}%;bottom:${100 - SHELVES[e]}%" aria-label="${escapeHtml(ariaSpec(p))}"><span class="halo"></span>${Drawing.tube(p)}${p.sparkle ? glitter(p) : ''}${stock(p) ? '' : ` <span class="badge-epuise">${tr('stock.out')}</span>`}</button>`;
         // no price tag in the cabinet for now (ticket #27): the price is on the sheet
       }
     }
@@ -193,7 +199,7 @@
     // Quarantine specimens lying on the bottom pane
     h += `<span class="carton" style="left:13.5%;top:81.6%">${tr('cab.carton')}</span>`;
     [35, 50, 65].forEach((x, i) => {
-      const q = { id: `quarantaine-${state.armoire}-${i}`, n: 0, rarete: 1, dessin: {} };
+      const q = { id: `quarantaine-${state.cabinet}-${i}`, n: 0, rarity: 1, drawing: {} };
       h += `<button type="button" class="couche" data-quarantaine="1" style="left:${x}%;bottom:${100 - GLASS_BOTTOM}%" aria-label="${tr('cab.quarantineTube')}">${Drawing.tube(q, { mystere: true, couche: true, sansEtiquette: true })}</button>`;
     });
 
@@ -202,7 +208,7 @@
   }
 
   function applyNeon() {
-    document.documentElement.style.setProperty('--neon', A[state.armoire].neon);
+    document.documentElement.style.setProperty('--neon', A[state.cabinet].neon);
   }
 
   // Cabinet transition: the current one slides to one side, the next arrives from the other (ticket #30)
@@ -210,9 +216,9 @@
   let change = 0;
   function switchCabinet(i, { instant = false, direction = 0 } = {}) {
     if (!(Number.isInteger(i) && i >= 0 && i < A.length)) return unknownLink(tr('link.cabinet'), () => switchCabinet(0, { instant: true }));
-    if (i === state.armoire && !instant) return Promise.resolve();
-    if (!direction) direction = i > state.armoire ? 1 : -1;
-    state.armoire = i;
+    if (i === state.cabinet && !instant) return Promise.resolve();
+    if (!direction) direction = i > state.cabinet ? 1 : -1;
+    state.cabinet = i;
     save();
     if (window.archiveRoute) window.archiveRoute.set('armoire', i);
     renderChoice();
@@ -256,11 +262,11 @@
 
   function renderChoice() {
     $('#choix-armoires').innerHTML = A.map((a, i) => {
-      const specs = S.filter((p) => p.armoire === i);
-      const pressedCount = specs.filter((p) => state.herbier[p.id] > 0).length;
-      return `<button type="button" class="choix" role="tab" aria-selected="${i === state.armoire}" data-armoire="${i}" style="--c:${a.neon}" title="${tr('choice.title', { n: pressedCount, total: specs.length })}">
-        <span class="choix-num">${a.numero}</span>
-        <span class="choix-nom">${pick(a.nom)}</span>
+      const specs = S.filter((p) => p.cabinet === i);
+      const pressedCount = specs.filter((p) => state.herbarium[p.id] > 0).length;
+      return `<button type="button" class="choix" role="tab" aria-selected="${i === state.cabinet}" data-armoire="${i}" style="--c:${a.neon}" title="${tr('choice.title', { n: pressedCount, total: specs.length })}">
+        <span class="choix-num">${a.numeral}</span>
+        <span class="choix-nom">${pick(a.name)}</span>
         <span class="choix-compte">${tr('choice.count', { n: pressedCount, total: specs.length })}</span>
         <span class="choix-barre"><i style="width:${(pressedCount / specs.length) * 100}%"></i></span>
       </button>`;
@@ -268,25 +274,25 @@
   }
 
   function renderIntro() {
-    const a = A[state.armoire];
-    const specs = S.filter((x) => x.armoire === state.armoire);
+    const a = A[state.cabinet];
+    const specs = S.filter((x) => x.cabinet === state.cabinet);
     const tubes = specs.reduce((t, x) => t + stock(x), 0);
-    const sparkles = specs.filter((x) => x.eclat).length;
+    const sparkles = specs.filter((x) => x.sparkle).length;
     $('#armoire-intro').innerHTML = `<div class="intro-in">
-      <h2 class="intro-titre"><span>${tr('cab.name', { num: a.numero })}</span> ${pick(a.nom)}</h2>
-      <p class="intro-texte">${pick(a.texte)}</p>
+      <h2 class="intro-titre"><span>${tr('cab.name', { num: a.numeral })}</span> ${pick(a.name)}</h2>
+      <p class="intro-texte">${pick(a.text)}</p>
       <p class="intro-chiffres">${tr('intro.counts', { specs: specs.length, tubes, sparkles: plural('count.sparkle', sparkles) })}</p>
     </div>`;
   }
 
   const FILTERS = [['tout', 'filter.all'], ['dispo', 'filter.available'], ['eclat', 'filter.sparkles'], ['petit', 'filter.cheap'], ['rare', 'filter.rare']];
   function renderFilters() {
-    $('#filtres').innerHTML = FILTERS.map(([k, l]) => `<button type="button" class="puce" data-filtre="${k}" aria-pressed="${state.filtre === k}">${tr(l)}</button>`).join('');
+    $('#filtres').innerHTML = FILTERS.map(([k, l]) => `<button type="button" class="puce" data-filtre="${k}" aria-pressed="${state.filter === k}">${tr(l)}</button>`).join('');
   }
 
   function setFilter(f) {
     if (!f || !FILTERS.some(([k]) => k === f)) f = 'tout';
-    state.filtre = f;
+    state.filter = f;
     renderFilters();
     $$('[data-id]', contentEl).forEach((t) => t.classList.toggle('estompe', !isMatch(byId[t.dataset.id])));
     $$('[data-tag]', contentEl).forEach((t) => t.classList.toggle('estompe', !isMatch(byId[t.dataset.tag])));
@@ -319,13 +325,13 @@
     $('#table-tube').classList.toggle('est-cloche', p.place[0] === 'cloche');
     $('#carte').innerHTML = `<p class="etq-num">${number(p)} · ${placeText(p)}</p>
       <p class="etq-latin">${nameHtml(p)}</p>
-      <p class="etq-fr">${pick(p.fr)}</p>
-      <div class="etq-ligne">${rarityHtml(p)}${p.eclat ? `<span class="marque-eclat">${tr('spec.sparkle')}</span>` : ''}</div>
-      <p class="etq-texte">${pick(p.texte)}</p>
-      <p class="etq-origine"><b>${tr('label.origin')}</b> · ${pick(p.origine)}</p>
-      <div class="etq-ligne"><span class="etq-stock${n && n <= 2 ? ' bas' : ''}">${stockText(p)}</span><span class="etq-stock">${p.famille}</span></div>
+      <p class="etq-fr">${pick(p.common)}</p>
+      <div class="etq-ligne">${rarityHtml(p)}${p.sparkle ? `<span class="marque-eclat">${tr('spec.sparkle')}</span>` : ''}</div>
+      <p class="etq-texte">${pick(p.text)}</p>
+      <p class="etq-origine"><b>${tr('label.origin')}</b> · ${pick(p.origin)}</p>
+      <div class="etq-ligne"><span class="etq-stock${n && n <= 2 ? ' bas' : ''}">${stockText(p)}</span><span class="etq-stock">${p.family}</span></div>
       <button type="button" class="btn etq-ouvrir" data-fiche="${p.id}">${tr('sheet.open')}</button>`;
-    tableEl.classList.toggle('eclat', !!p.eclat);
+    tableEl.classList.toggle('eclat', !!p.sparkle);
     sceneEl.classList.add('avec-table');
     tableEl.inert = false;
   }
@@ -345,7 +351,7 @@
   let currentSheet = null;
 
   function neighbours(p) {
-    const itemList = p.secret ? SECRET_SPECIMENS : S.filter((x) => x.armoire === p.armoire);
+    const itemList = p.secret ? SECRET_SPECIMENS : S.filter((x) => x.cabinet === p.cabinet);
     const i = itemList.indexOf(p);
     return [itemList[(i - 1 + itemList.length) % itemList.length], itemList[(i + 1) % itemList.length]];
   }
@@ -355,18 +361,18 @@
     if (!p) return unknownLink(tr('link.sheet'));
     currentSheet = p;
     if (window.archiveRoute) window.archiveRoute.set('fiche', id);
-    const neon = p.secret ? '#ead08f' : A[p.armoire].neon;
+    const neon = p.secret ? '#ead08f' : A[p.cabinet].neon;
     const n = stock(p);
     const alreadyTaken = inCart(p.id);
-    const owned = state.herbier[p.id] || 0;
+    const owned = state.herbarium[p.id] || 0;
     const care = ['care.light', 'care.humidity', 'care.watering', 'care.growth'].map((key, i) => {
       let pts = '';
-      for (let k = 1; k <= 5; k++) pts += `<i class="${k <= p.soins[i] ? 'on' : ''}"></i>`;
-      return `<div><dt>${tr(key)}</dt><dd aria-label="${tr('care.of5', { n: p.soins[i] })}">${pts}</dd></div>`;
+      for (let k = 1; k <= 5; k++) pts += `<i class="${k <= p.care[i] ? 'on' : ''}"></i>`;
+      return `<div><dt>${tr(key)}</dt><dd aria-label="${tr('care.of5', { n: p.care[i] })}">${pts}</dd></div>`;
     }).join('');
     const gift = isGift(p);
-    const formats = [`<label class="format"><input type="radio" name="format" id="format-bouture" value="bouture" checked><span>${tr('format.piece')}<small>${tr('format.pieceNote')}</small></span><b>${euros(p.prix)}</b></label>`];
-    if (p.racinee && !gift) formats.push(`<label class="format"><input type="radio" name="format" id="format-racinee" value="racinee"><span>${tr('format.rooted')}<small>${tr('format.rootedNote')}</small></span><b>${euros(p.racinee)}</b></label>`);
+    const formats = [`<label class="format"><input type="radio" name="format" id="format-bouture" value="bouture" checked><span>${tr('format.piece')}<small>${tr('format.pieceNote')}</small></span><b>${euros(p.price)}</b></label>`];
+    if (p.rooted && !gift) formats.push(`<label class="format"><input type="radio" name="format" id="format-racinee" value="racinee"><span>${tr('format.rooted')}<small>${tr('format.rootedNote')}</small></span><b>${euros(p.rooted)}</b></label>`);
     const underBell = p.place && p.place[0] === 'cloche'
       ? `<div class="grande-cloche">${Drawing.cloche(p)}</div>`
       : `<div class="grand-tube">${Drawing.tube(p)}</div>`;
@@ -379,21 +385,21 @@
         <button type="button" class="nav-fiche suiv" data-voisin="1" aria-label="${tr('sheet.next')}">›</button>
         <p class="visionneuse-legende">${placeText(p)}</p>
       </div>
-      <div class="feuille-fiche${p.eclat ? ' eclat' : ''}">
-        <p class="fiche-ref">${tr('sheet.ref', { num: number(p), family: p.famille })}</p>
-        <span class="tampon r${p.rarete}" aria-hidden="true">${pick(R[p.rarete].nom)}</span>
+      <div class="feuille-fiche${p.sparkle ? ' eclat' : ''}">
+        <p class="fiche-ref">${tr('sheet.ref', { num: number(p), family: p.family })}</p>
+        <span class="tampon r${p.rarity}" aria-hidden="true">${pick(R[p.rarity].name)}</span>
         <h2 class="fiche-latin" id="fiche-titre">${nameHtml(p)}</h2>
-        <p class="fiche-fr">${pick(p.fr)}</p>
-        <div class="fiche-meta">${rarityHtml(p)}${p.eclat ? `<span class="marque-eclat" title="${tr('sheet.sparkleTitle')}">${tr('sheet.sparkleMark')}</span>` : ''}</div>
-        <p class="fiche-texte">${pick(p.texte)}</p>
-        <p class="fiche-origine"><b>${tr('label.origin')}</b> · ${pick(p.origine)}</p>
+        <p class="fiche-fr">${pick(p.common)}</p>
+        <div class="fiche-meta">${rarityHtml(p)}${p.sparkle ? `<span class="marque-eclat" title="${tr('sheet.sparkleTitle')}">${tr('sheet.sparkleMark')}</span>` : ''}</div>
+        <p class="fiche-texte">${pick(p.text)}</p>
+        <p class="fiche-origine"><b>${tr('label.origin')}</b> · ${pick(p.origin)}</p>
         <dl class="soins">${care}</dl>
         ${gift ? `<p class="fiche-statut">${tr('sheet.giftStatus')}</p>` : (n ? `<fieldset class="formats"><legend>${tr('format.legend')}</legend>${formats.join('')}</fieldset>` : '')}
         <div class="fiche-actions">
           ${n
             ? (gift
               ? `<button type="button" class="btn" id="fiche-ajout">${tr('sheet.chooseGift')} · <span id="fiche-ajout-prix">${tr('free')}</span></button>`
-              : `<button type="button" class="btn" id="fiche-ajout">${tr('sheet.addToParcel')} · <span id="fiche-ajout-prix">${euros(p.prix)}</span></button>`)
+              : `<button type="button" class="btn" id="fiche-ajout">${tr('sheet.addToParcel')} · <span id="fiche-ajout-prix">${euros(p.price)}</span></button>`)
             : `<button type="button" class="btn btn-creux" id="fiche-rappel">${tr('sheet.remind')}</button>`}
           <span class="fiche-stock${n && n <= 2 ? ' bas' : ''}">${stockText(p)}${alreadyTaken ? ` · ${tr('sheet.alreadyIn', { n: alreadyTaken })}` : ''}</span>
         </div>
@@ -421,7 +427,7 @@
       return;
     }
     if (e.target.closest('#fiche-rappel')) {
-      if (!state.rappels.includes(currentSheet.id)) state.rappels.push(currentSheet.id);
+      if (!state.reminders.includes(currentSheet.id)) state.reminders.push(currentSheet.id);
       save();
       toast(tr('toast.remind', { name: escapeHtml(currentSheet.latin) }));
       e.target.closest('#fiche-rappel').disabled = true;
@@ -429,7 +435,7 @@
   });
   sheetEl.addEventListener('change', (e) => {
     if (e.target.name !== 'format' || !currentSheet) return;
-    const price = e.target.value === 'racinee' ? currentSheet.racinee : currentSheet.prix;
+    const price = e.target.value === 'racinee' ? currentSheet.rooted : currentSheet.price;
     $('#fiche-ajout-prix', sheetEl).textContent = euros(price);
   });
   sheetEl.addEventListener('keydown', (e) => {
@@ -451,10 +457,10 @@
   let checkoutMode = 'liste';
 
   function linePrice(l) {
-    if (isGoods(l.format)) return goodsById[l.id].prix;
+    if (isGoods(l.format)) return goodsById[l.id].price;
     if (l.format === 'cadeau') return 0;
     const p = byId[l.id];
-    return l.format === 'racinee' ? p.racinee : p.prix;
+    return l.format === 'racinee' ? p.rooted : p.price;
   }
 
   function addToCart(id, format) {
@@ -470,45 +476,45 @@
         return false;
       }
     }
-    const l = state.panier.find((x) => x.id === id && x.format === format);
-    if (l) l.qte += 1; else state.panier.push({ id, format, qte: 1 });
+    const l = state.cart.find((x) => x.id === id && x.format === format);
+    if (l) l.qty += 1; else state.cart.push({ id, format, qty: 1 });
     save();
     updateCounter(true);
-    const name = isGoods(format) ? pick(goodsById[id].nom) : byId[id].latin;
+    const name = isGoods(format) ? pick(goodsById[id].name) : byId[id].latin;
     toast(tr('toast.added', { name: escapeHtml(name) }));
     return true;
   }
 
   function updateCounter(typed) {
-    const n = state.panier.reduce((t, l) => t + l.qte, 0);
+    const n = state.cart.reduce((t, l) => t + l.qty, 0);
     const el = $('#caisse-nb');
     el.textContent = n;
     if (typed) { el.classList.remove('tape'); void el.offsetWidth; el.classList.add('tape'); }
-    $('#seve-nb').textContent = Math.round(state.seve);
+    $('#seve-nb').textContent = Math.round(state.sap);
   }
 
   function totals() {
-    const subtotal = state.panier.reduce((t, l) => t + linePrice(l) * l.qte, 0);
-    const shippingCost = !state.panier.length || subtotal >= FREE_SHIPPING ? 0 : SHIPPING;
-    return { sous: subtotal, port: shippingCost, total: subtotal + shippingCost };
+    const subtotal = state.cart.reduce((t, l) => t + linePrice(l) * l.qty, 0);
+    const shippingCost = !state.cart.length || subtotal >= FREE_SHIPPING ? 0 : SHIPPING;
+    return { subtotal, shipping: shippingCost, total: subtotal + shippingCost };
   }
 
   function sapOf(cart) {
     return cart.reduce((t, l) => {
       if (isGoods(l.format) || l.format === 'cadeau') return t;
-      return t + linePrice(l) * l.qte * (byId[l.id].eclat ? 2 : 1);
+      return t + linePrice(l) * l.qty * (byId[l.id].sparkle ? 2 : 1);
     }, 0);
   }
 
   function renderCheckout() {
-    const { sous: subtotal, port: shippingCost, total } = totals();
+    const { subtotal, shipping: shippingCost, total } = totals();
     let mainBody = '';
     if (checkoutMode === 'scelle') {
-      mainBody = `<div class="scelle">${SEAL}<h3>${tr('checkout.sealed')}</h3><p>${tr(lastReport.cle, lastReport.vars)}</p><button type="button" class="btn" data-herbier>${tr('checkout.seeHerbarium')}</button></div>`;
+      mainBody = `<div class="scelle">${SEAL}<h3>${tr('checkout.sealed')}</h3><p>${tr(lastReport.key, lastReport.vars)}</p><button type="button" class="btn" data-herbier>${tr('checkout.seeHerbarium')}</button></div>`;
       checkoutEl.innerHTML = `<div class="caisse-corps"><div class="caisse-tete"><h2 id="caisse-titre">${tr('checkout.title')}</h2></div><div class="caisse-lignes">${mainBody}</div><div></div><button type="button" class="fermer" data-fermer aria-label="${tr('checkout.close')}">×</button></div>`;
       return;
     }
-    if (!state.panier.length) {
+    if (!state.cart.length) {
       mainBody = `<div class="caisse-vide"><p>${tr('checkout.empty')}</p><button type="button" class="btn btn-creux" data-fermer>${tr('checkout.home')}</button></div>`;
     } else if (checkoutMode === 'commande') {
       mainBody = `<form class="commande" id="form-commande">
@@ -522,33 +528,33 @@
         <p class="caisse-note">${tr('checkout.proto')}</p>
       </form>`;
     } else {
-      mainBody = state.panier.map((l, i) => {
+      mainBody = state.cart.map((l, i) => {
         const isSupply = isGoods(l.format);
         const p = isSupply ? null : byId[l.id];
-        const max = isSupply ? 99 : (l.format === 'cadeau' ? 1 : stock(p) - inCart(l.id) + l.qte);
+        const max = isSupply ? 99 : (l.format === 'cadeau' ? 1 : stock(p) - inCart(l.id) + l.qty);
         const underBell = isSupply ? `<span class="ligne-vis fourniture" aria-hidden="true">${l.format === 'graine' ? '❦' : '✦'}</span>` : `<span class="ligne-vis">${Drawing.tube(p, { sansEtiquette: true })}</span>`;
         const name = isSupply
-          ? `${escapeHtml(pick(goodsById[l.id].nom))}<small>${escapeHtml(pick(goodsById[l.id].detail))}</small>`
+          ? `${escapeHtml(pick(goodsById[l.id].name))}<small>${escapeHtml(pick(goodsById[l.id].detail))}</small>`
           : `${nameHtml(p)}<small>${number(p)} · ${tr(l.format === 'cadeau' ? 'line.gift' : (l.format === 'racinee' ? 'line.rooted' : 'line.piece'))}</small>`;
-        return `<div class="ligne">${underBell}<div class="ligne-nom">${name}</div><div class="ligne-droite"><span class="ligne-prix">${l.format === 'cadeau' ? tr('free') : euros(linePrice(l) * l.qte)}</span><span class="qte"><button type="button" data-moins="${i}" aria-label="${tr('qty.remove')}">−</button><span>${l.qte}</span><button type="button" data-plus="${i}" aria-label="${tr('qty.add')}"${l.qte >= max ? ' disabled' : ''}>+</button></span></div></div>`;
+        return `<div class="ligne">${underBell}<div class="ligne-nom">${name}</div><div class="ligne-droite"><span class="ligne-prix">${l.format === 'cadeau' ? tr('free') : euros(linePrice(l) * l.qty)}</span><span class="qte"><button type="button" data-moins="${i}" aria-label="${tr('qty.remove')}">−</button><span>${l.qty}</span><button type="button" data-plus="${i}" aria-label="${tr('qty.add')}"${l.qty >= max ? ' disabled' : ''}>+</button></span></div></div>`;
       }).join('');
     }
 
     let foot = '';
-    if (state.panier.length) {
+    if (state.cart.length) {
       const missing = FREE_SHIPPING - subtotal;
       foot = `<div class="caisse-pied">
         <div class="total-ligne"><span>${tr('total.subtotal')}</span><span>${fmt.format(subtotal)}</span></div>
         <div class="total-ligne${shippingCost ? '' : ' offert'}"><span>${tr('total.shipping')}</span><span>${shippingCost ? fmt.format(shippingCost) : tr('free')}</span></div>
         ${isWinter() ? `<div class="total-ligne offert"><span>${tr('total.heater')}</span><span>${tr('free')}</span></div>` : ''}
         <div class="total-ligne grand"><span>${tr('total.total')}</span><span>${fmt.format(total)}</span></div>
-        <p class="caisse-note">${missing > 0 ? tr('total.missing', { amount: fmt.format(missing) }) : ''}${tr('total.note', { date: nextShipping(), n: Math.round(sapOf(state.panier)) })}</p>
+        <p class="caisse-note">${missing > 0 ? tr('total.missing', { amount: fmt.format(missing) }) : ''}${tr('total.note', { date: nextShipping(), n: Math.round(sapOf(state.cart)) })}</p>
         ${checkoutMode === 'commande'
           ? `<div class="fiche-actions"><button type="submit" class="btn" form="form-commande">${tr('checkout.seal', { total: fmt.format(total) })}</button><button type="button" class="btn btn-creux" data-retour>${tr('checkout.back')}</button></div>`
           : `<button type="button" class="btn" data-commander>${tr('checkout.order')}</button>`}
       </div>`;
     }
-    const n = state.panier.reduce((t, l) => t + l.qte, 0);
+    const n = state.cart.reduce((t, l) => t + l.qty, 0);
     checkoutEl.innerHTML = `<div class="caisse-corps">
       <div class="caisse-tete"><h2 id="caisse-titre">${tr(checkoutMode === 'commande' ? 'checkout.shipTitle' : 'checkout.title')}</h2><p>${n ? tr('checkout.headFull', { items: plural('count.item', n) }) : tr('checkout.headEmpty')}</p></div>
       <div class="caisse-lignes">${mainBody}</div>
@@ -558,49 +564,49 @@
   }
 
   const SEAL = `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6c10 0 14 8 22 10s16-2 21 6-1 15 2 23 10 12 8 21-11 11-14 19 0 16-8 21-15-1-23 2-12 10-21 8-11-11-19-14-16 0-21-8 1-15-2-23S-1 71 1 62s11-11 14-19S15 27 23 22s15 1 23-2S50 6 60 6Z" fill="#8f2b22"/><circle cx="60" cy="60" r="36" fill="none" stroke="#5a1410" stroke-width="2"/><circle cx="60" cy="60" r="30" fill="none" stroke="#c4584a" stroke-width="1" stroke-dasharray="2 3"/><path d="M60 84V44" stroke="#f0c0b0" stroke-width="2.5"/><path d="M60 72c-14-3-18-16-12-26 9 5 13 15 12 26Z" fill="#f0c0b0"/><path d="M60 60c12-3 15-14 10-22-8 4-11 13-10 22Z" fill="#f0c0b0" opacity=".75"/></svg>`;
-  let lastReport = { cle: 'report.none', vars: {} };
+  let lastReport = { key: 'report.none', vars: {} };
 
   function seal() {
-    const cart = state.panier.slice();
+    const cart = state.cart.slice();
     const ownedBefore = ownedCount();
     const cabinetsBefore = A.map((_, i) => cabinetComplete(i));
     const fresh = [];
     for (const l of cart) {
       if (isGoods(l.format)) continue;
-      if (!state.herbier[l.id]) fresh.push(byId[l.id]);
-      state.herbier[l.id] = (state.herbier[l.id] || 0) + l.qte;
-      state.pris[l.id] = (state.pris[l.id] || 0) + l.qte;
+      if (!state.herbarium[l.id]) fresh.push(byId[l.id]);
+      state.herbarium[l.id] = (state.herbarium[l.id] || 0) + l.qty;
+      state.taken[l.id] = (state.taken[l.id] || 0) + l.qty;
     }
     const gained = sapOf(cart);
-    const sapBefore = state.seve;
-    state.seve += gained;
-    state.panier = [];
+    const sapBefore = state.sap;
+    state.sap += gained;
+    state.cart = [];
     save();
 
     const k = fresh.length;
     const vars = { k, gained: Math.round(gained), date: nextShipping() };
-    lastReport = k ? { cle: k === 1 ? 'report.new.one' : 'report.new.other', vars } : { cle: 'report.none', vars };
+    lastReport = k ? { key: k === 1 ? 'report.new.one' : 'report.new.other', vars } : { key: 'report.none', vars };
     checkoutMode = 'scelle';
     renderCheckout();
     renderAll();
 
     let delay = 600;
     const queueToast = (html) => { setTimeout(() => toast(html), delay); delay += 900; };
-    A.forEach((a, i) => { if (!cabinetsBefore[i] && cabinetComplete(i)) queueToast(tr('toast.cabinetDone', { num: a.numero })); });
+    A.forEach((a, i) => { if (!cabinetsBefore[i] && cabinetComplete(i)) queueToast(tr('toast.cabinetDone', { num: a.numeral })); });
     if (ownedBefore < DRAWER_THRESHOLD && ownedCount() >= DRAWER_THRESHOLD) queueToast(tr('toast.drawerUnlocked'));
-    TIERS.forEach((pl) => { if (sapBefore < pl.seve && state.seve >= pl.seve) queueToast(tr('toast.tier', { text: tr(pl.cle).toLowerCase() })); });
+    TIERS.forEach((pl) => { if (sapBefore < pl.sap && state.sap >= pl.sap) queueToast(tr('toast.tier', { text: tr(pl.key).toLowerCase() })); });
   }
 
   checkoutEl.addEventListener('click', (e) => {
     if (e.target === checkoutEl || e.target.closest('[data-fermer]')) return checkoutEl.close();
     const less = e.target.closest('[data-moins]'), queueToast = e.target.closest('[data-plus]');
     if (less || queueToast) {
-      const l = state.panier[+(less || queueToast).dataset[less ? 'moins' : 'plus']];
+      const l = state.cart[+(less || queueToast).dataset[less ? 'moins' : 'plus']];
       if (!l) return;
-      l.qte += queueToast ? 1 : -1;
-      if (l.qte <= 0) state.panier.splice(state.panier.indexOf(l), 1);
+      l.qty += queueToast ? 1 : -1;
+      if (l.qty <= 0) state.cart.splice(state.cart.indexOf(l), 1);
       if (!seedsInCart() && giftInCart()) {
-        state.panier = state.panier.filter((x) => x.format !== 'cadeau');
+        state.cart = state.cart.filter((x) => x.format !== 'cadeau');
         toast(tr('toast.giftRemoved'));
       }
       save(); updateCounter(); renderCheckout();
@@ -650,7 +656,7 @@
 
   function suppliesDrawer() {
     openDrawer(`<h2 id="tiroir-titre">${tr('supplies.title')}</h2><p>${tr('supplies.lead')}</p>
-      <div class="fournitures">${F.map((x) => `<div class="fourniture"><span><b>${pick(x.nom)}</b><small>${pick(x.detail)}</small></span><span class="prix">${euros(x.prix)}</span><button type="button" class="btn" data-fourniture="${x.id}">${tr('supplies.add')}</button></div>`).join('')}</div>`, 'fournitures');
+      <div class="fournitures">${F.map((x) => `<div class="fourniture"><span><b>${pick(x.name)}</b><small>${pick(x.detail)}</small></span><span class="prix">${euros(x.price)}</span><button type="button" class="btn" data-fourniture="${x.id}">${tr('supplies.add')}</button></div>`).join('')}</div>`, 'fournitures');
   }
 
   const PADLOCK = `<svg viewBox="0 0 70 80" aria-hidden="true"><path d="M18 34V24a17 17 0 0 1 34 0v10" fill="none" stroke="currentColor" stroke-width="6"/><rect x="8" y="34" width="54" height="42" rx="5" fill="currentColor"/><circle cx="35" cy="52" r="6" fill="#1a120a"/><path d="M35 56v10" stroke="#1a120a" stroke-width="4"/></svg>`;
@@ -663,7 +669,7 @@
       return;
     }
     openDrawer(`<h2 id="tiroir-titre">${tr('collector.title')}</h2><p>${tr('collector.openLead', { max: DRAWER_THRESHOLD })}</p>
-      <div class="secrets">${SECRET_SPECIMENS.map((p) => `<button type="button" class="secret" data-ouvrir="${p.id}"><span class="mini">${Drawing.tube(p, { sansEtiquette: true })}</span><span><b>${nameHtml(p)}</b><span>${pick(R[p.rarete].nom)} · ${euros(p.prix)} · ${stockText(p)}</span></span></button>`).join('')}</div>`, 'collection');
+      <div class="secrets">${SECRET_SPECIMENS.map((p) => `<button type="button" class="secret" data-ouvrir="${p.id}"><span class="mini">${Drawing.tube(p, { sansEtiquette: true })}</span><span><b>${nameHtml(p)}</b><span>${pick(R[p.rarity].name)} · ${euros(p.price)} · ${stockText(p)}</span></span></button>`).join('')}</div>`, 'collection');
   }
 
   let timer = null;
@@ -694,7 +700,7 @@
   });
   drawerEl.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!state.rappels.includes('quarantaine')) state.rappels.push('quarantaine');
+    if (!state.reminders.includes('quarantaine')) state.reminders.push('quarantaine');
     save();
     toast(tr('toast.quarantine'));
     closeDrawer();
@@ -707,32 +713,32 @@
 
   // ---------- Registry ----------
 
-  let sortBy = { cle: 'n', sens: 1 };
+  let sortBy = { key: 'n', dir: 1 };
   function renderRegistry() {
-    const lines = S.slice().sort((a, b) => (a[sortBy.cle] - b[sortBy.cle]) * sortBy.sens || a.n - b.n);
+    const lines = S.slice().sort((a, b) => (a[sortBy.key] - b[sortBy.key]) * sortBy.dir || a.n - b.n);
     let h = '', lastOne = null;
     if (!lines.some(isMatch)) {
       h += `<tr><td colspan="7"><div class="caisse-vide"><p>${tr('reg.empty')}</p><button type="button" class="btn btn-creux" data-filtre-raz>${tr('reg.showAll')}</button></div></td></tr>`;
     }
     for (const p of lines) {
-      if (sortBy.cle === 'n' && p.armoire !== lastOne) {
-        lastOne = p.armoire;
-        h += `<tr class="armoire-sep"><td colspan="7">${tr('cab.name', { num: A[p.armoire].numero })} · ${pick(A[p.armoire].nom)}</td></tr>`;
+      if (sortBy.key === 'n' && p.cabinet !== lastOne) {
+        lastOne = p.cabinet;
+        h += `<tr class="armoire-sep"><td colspan="7">${tr('cab.name', { num: A[p.cabinet].numeral })} · ${pick(A[p.cabinet].name)}</td></tr>`;
       }
       const n = stock(p);
       h += `<tr class="${isMatch(p) ? '' : 'estompe'}">
         <td class="num">${String(p.n).padStart(2, '0')}</td>
-        <td><button type="button" class="lien-spec" data-ouvrir="${p.id}">${nameHtml(p)}</button>${p.eclat ? ` <span class="marque-eclat">${tr('spec.sparkle')}</span>` : ''}</td>
-        <td class="col-fr">${pick(p.fr)}</td>
-        <td class="col-famille">${p.famille}</td>
+        <td><button type="button" class="lien-spec" data-ouvrir="${p.id}">${nameHtml(p)}</button>${p.sparkle ? ` <span class="marque-eclat">${tr('spec.sparkle')}</span>` : ''}</td>
+        <td class="col-fr">${pick(p.common)}</td>
+        <td class="col-famille">${p.family}</td>
         <td>${rarityHtml(p)}</td>
         <td class="col-stock${n ? '' : ' zero'}">${n ? n : tr('reg.soldOut')}</td>
-        <td class="col-prix">${isGift(p) ? tr('free') : euros(p.prix)}</td>
+        <td class="col-prix">${isGift(p) ? tr('free') : euros(p.price)}</td>
       </tr>`;
     }
     $('#registre-corps').innerHTML = h;
     $$('#registre-table th button').forEach((b) => {
-      if (b.dataset.tri === sortBy.cle) b.dataset.actif = sortBy.sens > 0 ? 'asc' : 'desc';
+      if (b.dataset.tri === sortBy.key) b.dataset.actif = sortBy.dir > 0 ? 'asc' : 'desc';
       else delete b.dataset.actif;
     });
   }
@@ -742,13 +748,13 @@
   $('#registre-table thead').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tri]');
     if (!b) return;
-    sortBy = b.dataset.tri === sortBy.cle ? { cle: sortBy.cle, sens: -sortBy.sens } : { cle: b.dataset.tri, sens: b.dataset.tri === 'n' ? 1 : -1 };
+    sortBy = b.dataset.tri === sortBy.key ? { key: sortBy.key, dir: -sortBy.dir } : { key: b.dataset.tri, dir: b.dataset.tri === 'n' ? 1 : -1 };
     renderRegistry();
   });
 
   // ---------- Herbarium ----------
 
-  const cabinetComplete = (i) => S.filter((p) => p.armoire === i).every((p) => state.herbier[p.id] > 0);
+  const cabinetComplete = (i) => S.filter((p) => p.cabinet === i).every((p) => state.herbarium[p.id] > 0);
 
   // "Monstera deliciosa" becomes "M. deliciosa", as on herbarium plates
   function abbreviate(latin) {
@@ -758,10 +764,10 @@
 
   function cellHtml(p, isHidden) {
     if (isHidden) {
-      return `<div class="case cachee" role="img" aria-label="${tr('herb.secret')}"><span class="case-num">··</span>${Drawing.pressee({ id: p.id, dessin: { forme: 'ovale', w: .5 } }, false)}<span class="case-nom">? ? ?</span></div>`;
+      return `<div class="case cachee" role="img" aria-label="${tr('herb.secret')}"><span class="case-num">··</span>${Drawing.pressee({ id: p.id, drawing: { shape: 'ovale', w: .5 } }, false)}<span class="case-nom">? ? ?</span></div>`;
     }
-    const n = state.herbier[p.id] || 0;
-    return `<button type="button" class="case${n ? ' possede' : ''}${p.eclat ? ' eclat' : ''}" data-ouvrir="${p.id}" aria-label="${escapeHtml(nameText(p))}, ${tr(n ? 'herb.owned' : 'herb.missing')}">
+    const n = state.herbarium[p.id] || 0;
+    return `<button type="button" class="case${n ? ' possede' : ''}${p.sparkle ? ' eclat' : ''}" data-ouvrir="${p.id}" aria-label="${escapeHtml(nameText(p))}, ${tr(n ? 'herb.owned' : 'herb.missing')}">
       <span class="case-num">${String(p.n).padStart(2, '0')}</span>${n > 1 ? `<span class="case-compte">×${n}</span>` : ''}
       ${Drawing.pressee(p, n > 0)}
       <span class="case-nom">${escapeHtml(abbreviate(p.latin))}${p.cultivar ? ` ‘${escapeHtml(p.cultivar)}’` : ''}</span>
@@ -771,31 +777,31 @@
   function renderHerbarium() {
     const total = S.length;
     const n = ownedCount();
-    const sparkles = ownedList().filter((p) => p.eclat).length;
-    const max = TIERS[TIERS.length - 1].seve;
-    const next = TIERS.find((pl) => state.seve < pl.seve);
+    const sparkles = ownedList().filter((p) => p.sparkle).length;
+    const max = TIERS[TIERS.length - 1].sap;
+    const next = TIERS.find((pl) => state.sap < pl.sap);
     $('#herbier-bilan').innerHTML = `
       <div class="bilan-compte"><b>${n}<small style="font-size:.45em;color:var(--texte-doux)"> / ${total}</small></b><span>${tr('herb.count', { sparkles: plural('count.sparkle', sparkles) })}</span></div>
       <div class="seve-jauge">
-        <div class="seve-titre"><span>${tr('herb.sapBook', { n: Math.round(state.seve) })}</span><span>${next ? tr('herb.next', { n: Math.ceil(next.seve - state.seve) }) : tr('herb.allTiers')}</span></div>
-        <div class="seve-tube" role="img" aria-label="${tr('herb.gauge', { n: Math.round(state.seve), max })}"><i style="width:calc(${Math.min(1, state.seve / max) * 100}% - 4px)"></i></div>
-        <div class="paliers">${TIERS.map((pl) => `<div class="palier${state.seve >= pl.seve ? ' atteint' : ''}"><b>${tr('herb.drops', { n: pl.seve })}</b>${tr(pl.cle)}</div>`).join('')}</div>
+        <div class="seve-titre"><span>${tr('herb.sapBook', { n: Math.round(state.sap) })}</span><span>${next ? tr('herb.next', { n: Math.ceil(next.sap - state.sap) }) : tr('herb.allTiers')}</span></div>
+        <div class="seve-tube" role="img" aria-label="${tr('herb.gauge', { n: Math.round(state.sap), max })}"><i style="width:calc(${Math.min(1, state.sap / max) * 100}% - 4px)"></i></div>
+        <div class="paliers">${TIERS.map((pl) => `<div class="palier${state.sap >= pl.sap ? ' atteint' : ''}"><b>${tr('herb.drops', { n: pl.sap })}</b>${tr(pl.key)}</div>`).join('')}</div>
       </div>`;
     let h = A.map((a, i) => {
-      const specs = S.filter((p) => p.armoire === i);
-      const pressedCount = specs.filter((p) => state.herbier[p.id] > 0).length;
-      return `<section class="planche${pressedCount === specs.length ? ' complete' : ''}" aria-label="${tr('herb.plate', { num: a.numero })}">
-        <header class="planche-tete"><h3>${a.numero} · ${pick(a.nom)}</h3><span>${pressedCount} / ${specs.length}</span></header>
+      const specs = S.filter((p) => p.cabinet === i);
+      const pressedCount = specs.filter((p) => state.herbarium[p.id] > 0).length;
+      return `<section class="planche${pressedCount === specs.length ? ' complete' : ''}" aria-label="${tr('herb.plate', { num: a.numeral })}">
+        <header class="planche-tete"><h3>${a.numeral} · ${pick(a.name)}</h3><span>${pressedCount} / ${specs.length}</span></header>
         <div class="cases">${specs.map((p) => cellHtml(p)).join('')}</div>
       </section>`;
     }).join('');
     const isOpen = drawerOpen();
     h += `<section class="planche planche-secret" aria-label="${tr('herb.secretPlate')}">
-      <header class="planche-tete"><h3>${tr('place.secret')}</h3><span>${isOpen ? `${SECRET_SPECIMENS.filter((p) => state.herbier[p.id]).length} / ${SECRET_SPECIMENS.length}` : tr('herb.opensAt', { n: DRAWER_THRESHOLD })}</span></header>
+      <header class="planche-tete"><h3>${tr('place.secret')}</h3><span>${isOpen ? `${SECRET_SPECIMENS.filter((p) => state.herbarium[p.id]).length} / ${SECRET_SPECIMENS.length}` : tr('herb.opensAt', { n: DRAWER_THRESHOLD })}</span></header>
       <div class="cases">${SECRET_SPECIMENS.map((p) => cellHtml(p, !isOpen)).join('')}</div>
     </section>`;
     $('#planches').innerHTML = h;
-    $('#invite-herbier').textContent = plural('herb.invite', n, { total, sap: Math.round(state.seve) });
+    $('#invite-herbier').textContent = plural('herb.invite', n, { total, sap: Math.round(state.sap) });
   }
 
   // ---------- Herbarium and registry: opened separately, full screen (ticket #30) ----------
@@ -832,18 +838,18 @@
   // ---------- Seed library: sachets of medicinal plants (same plants as the Jardin de demain pharmacopoeia) ----------
 
   function sachet(g) {
-    return `<svg viewBox="0 0 60 80" class="sachet-svg" aria-hidden="true" focusable="false"><path d="M6 8h48l-2 66H8Z" fill="#c9a574"/><path d="M6 8h48v8H6Z" fill="#a98450"/><path d="M8 11h44" stroke="#6a4a2a" stroke-width="1" stroke-dasharray="2 2"/><rect x="12" y="26" width="36" height="34" fill="#efe4c8"/><circle cx="30" cy="38" r="7" fill="${g.couleur}"/><path d="M30 45v10" stroke="#3a5a30" stroke-width="1.4"/><path d="M30 52c-5-1-6-5-4-8 4 1 5 4 4 8Z" fill="#4f7a3a"/><text x="30" y="68" text-anchor="middle" font-family="ui-monospace, monospace" font-size="4.6" fill="#3a2a1a">SEMINA</text></svg>`;
+    return `<svg viewBox="0 0 60 80" class="sachet-svg" aria-hidden="true" focusable="false"><path d="M6 8h48l-2 66H8Z" fill="#c9a574"/><path d="M6 8h48v8H6Z" fill="#a98450"/><path d="M8 11h44" stroke="#6a4a2a" stroke-width="1" stroke-dasharray="2 2"/><rect x="12" y="26" width="36" height="34" fill="#efe4c8"/><circle cx="30" cy="38" r="7" fill="${g.color}"/><path d="M30 45v10" stroke="#3a5a30" stroke-width="1.4"/><path d="M30 52c-5-1-6-5-4-8 4 1 5 4 4 8Z" fill="#4f7a3a"/><text x="30" y="68" text-anchor="middle" font-family="ui-monospace, monospace" font-size="4.6" fill="#3a2a1a">SEMINA</text></svg>`;
   }
 
   function renderSeeds() {
-    $('#graines').innerHTML = GR.map((g) => `<article class="graine" style="--c:${g.couleur}">
+    $('#graines').innerHTML = GR.map((g) => `<article class="graine" style="--c:${g.color}">
       <div class="graine-vis">${sachet(g)}</div>
       <div class="graine-corps">
-        <h3>${escapeHtml(pick(g.nom))} <small><i>${escapeHtml(g.latin)}</i></small></h3>
+        <h3>${escapeHtml(pick(g.name))} <small><i>${escapeHtml(g.latin)}</i></small></h3>
         <p>${escapeHtml(pick(g.usage))}</p>
-        <p class="graine-semis"><b>${tr('seedcard.culture')}</b> · ${escapeHtml(pick(g.semis))}</p>
+        <p class="graine-semis"><b>${tr('seedcard.culture')}</b> · ${escapeHtml(pick(g.sowing))}</p>
         <p class="graine-prec"><b>${tr('seedcard.precautions')}</b> · ${escapeHtml(pick(g.precautions))}</p>
-        <div class="graine-achat"><span>${escapeHtml(pick(g.detail))} · <b>${euros(g.prix)}</b></span><button type="button" class="btn" data-graine="${g.id}">${tr('sheet.addToParcel')}</button></div>
+        <div class="graine-achat"><span>${escapeHtml(pick(g.detail))} · <b>${euros(g.price)}</b></span><button type="button" class="btn" data-graine="${g.id}">${tr('sheet.addToParcel')}</button></div>
       </div>
     </article>`).join('');
   }
@@ -872,9 +878,9 @@
     const q = stripAccents(field.value.trim());
     if (q.length < 2) { results.hidden = true; return; }
     const base = drawerOpen() ? ALL_SPECIMENS : S;
-    const found = base.filter((p) => stripAccents(`${p.latin} ${p.cultivar || ''} ${pick(p.fr)} ${p.famille}`).includes(q)).slice(0, 7);
+    const found = base.filter((p) => stripAccents(`${p.latin} ${p.cultivar || ''} ${pick(p.common)} ${p.family}`).includes(q)).slice(0, 7);
     results.innerHTML = found.length
-      ? found.map((p) => `<li><button type="button" data-cherche="${p.id}"><span class="l">${nameHtml(p)}</span><span class="s">${number(p)} · ${pick(p.fr)} · ${placeText(p)}</span></button></li>`).join('')
+      ? found.map((p) => `<li><button type="button" data-cherche="${p.id}"><span class="l">${nameHtml(p)}</span><span class="s">${number(p)} · ${pick(p.common)} · ${placeText(p)}</span></button></li>`).join('')
       : `<li><span class="s vide">${tr('search.none')}</span></li>`;
     results.hidden = false;
   }
@@ -883,7 +889,7 @@
     results.hidden = true;
     field.value = '';
     if (p.secret) return openSheet(id);
-    switchCabinet(p.armoire).then(() => openSheet(id));
+    switchCabinet(p.cabinet).then(() => openSheet(id));
   }
   field.addEventListener('input', search);
   field.addEventListener('keydown', (e) => {
@@ -905,13 +911,13 @@
 
   $('#choix-armoires').addEventListener('click', (e) => {
     const b = e.target.closest('[data-armoire]');
-    if (b) switchCabinet(+b.dataset.armoire);
+    if (b) switchCabinet(+b.dataset.cabinet);
   });
   $('#choix-armoires').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
     const step = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
-    const i = (state.armoire + step + A.length) % A.length;
+    const i = (state.cabinet + step + A.length) % A.length;
     switchCabinet(i).then(() => $(`[data-armoire="${i}"]`).focus());
   });
 
@@ -938,7 +944,7 @@
   contentEl.addEventListener('focusin', hovered);
 
   // Cabinet navigation: console arrows, keyboard arrows, touch swipe, horizontal wheel
-  const neighbour = (step) => switchCabinet((state.armoire + step + A.length) % A.length, { sens: step });
+  const neighbour = (step) => switchCabinet((state.cabinet + step + A.length) % A.length, { dir: step });
   $$('.fleche[data-pas]').forEach((b) => b.addEventListener('click', () => neighbour(+b.dataset.pas)));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -1026,12 +1032,12 @@
 
   // Everything is drawn once the dictionary is loaded, and again when the visitor switches language
   function start() {
-    imgEl.alt = pick(A[state.armoire].alt);
+    imgEl.alt = pick(A[state.cabinet].alt);
     renderFilters();
     renderIntro();
     renderAll();
   }
-  setImage(imgEl, A[state.armoire]);
+  setImage(imgEl, A[state.cabinet]);
   applyNeon();
   applyNeons();
   i18n.ready.then(start);

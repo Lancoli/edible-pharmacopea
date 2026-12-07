@@ -39,33 +39,33 @@ test('ids are unique across specimens, supplies and seeds', () => {
 
 test('cabinets have images that exist', () => {
   for (const a of W.ARMOIRES) {
-    if (!a.id || !a.nom) throw new Error(`cabinet without id or nom: ${JSON.stringify(a.id)}`);
+    if (!a.id || !a.name) throw new Error(`cabinet without id or name: ${JSON.stringify(a.id)}`);
     if (!existsSync(join(root, a.image))) throw new Error(`missing image ${a.image}`);
   }
 });
 
 test('specimens are well-formed', () => {
   for (const p of W.SPECIMENS) {
-    if (!(p.armoire >= 0 && p.armoire < W.ARMOIRES.length)) throw new Error(`${p.id}: bad armoire ${p.armoire}`);
-    if (!(p.rarete >= 1 && p.rarete <= 5)) throw new Error(`${p.id}: rarete out of 1..5`);
-    if (!(p.prix > 0)) throw new Error(`${p.id}: prix must be positive`);
+    if (!(p.cabinet >= 0 && p.cabinet < W.ARMOIRES.length)) throw new Error(`${p.id}: bad cabinet ${p.cabinet}`);
+    if (!(p.rarity >= 1 && p.rarity <= 5)) throw new Error(`${p.id}: rarity out of 1..5`);
+    if (!(p.price > 0)) throw new Error(`${p.id}: price must be positive`);
     if (!Number.isInteger(p.stock) || p.stock < 0) throw new Error(`${p.id}: bad stock`);
-    if (!p.latin || !p.dessin) throw new Error(`${p.id}: missing latin or dessin`);
-    if (Array.isArray(p.soins) && (p.soins.length !== 4 || p.soins.some((s) => s < 1 || s > 5))) {
-      throw new Error(`${p.id}: soins must be 4 values in 1..5`);
+    if (!p.latin || !p.drawing) throw new Error(`${p.id}: missing latin or drawing`);
+    if (Array.isArray(p.care) && (p.care.length !== 4 || p.care.some((s) => s < 1 || s > 5))) {
+      throw new Error(`${p.id}: care must be 4 values in 1..5`);
     }
   }
 });
 
 test('supplies and seeds have a name and a positive price', () => {
   for (const g of [...W.FOURNITURES, ...W.GRAINES]) {
-    if (!g.nom || !(g.prix > 0)) throw new Error(`${g.id}: missing nom or prix`);
+    if (!g.name || !(g.price > 0)) throw new Error(`${g.id}: missing name or price`);
   }
 });
 
 test('seeds carry usage, sowing and precautions', () => {
   for (const g of W.GRAINES) {
-    for (const k of ['usage', 'semis', 'precautions']) if (!g[k]) throw new Error(`${g.id}: missing ${k}`);
+    for (const k of ['usage', 'sowing', 'precautions']) if (!g[k]) throw new Error(`${g.id}: missing ${k}`);
   }
 });
 

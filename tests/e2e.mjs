@@ -78,7 +78,7 @@ try {
   await page.click('#caisse [data-herbier]');
   await page.waitForSelector('#vue-herbier[open] .planche');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('archive-botanique-v1') || '{}'));
-  ok(Object.keys(stored.herbier || {}).length >= 1 && !(stored.panier || []).length, 'herbarium not saved');
+  ok(Object.keys(stored.herbarium || {}).length >= 1 && !(stored.cart || []).length, 'herbarium not saved');
   ok(!JSON.stringify(stored).includes('test@example.org'), 'order form data stored');
 
   step = 'privacy page';
