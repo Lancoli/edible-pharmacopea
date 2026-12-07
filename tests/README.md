@@ -15,6 +15,8 @@ npm test
 - `i18n.mjs`: fr/en dictionaries share the same keys and placeholders; every `data-i18n` key used by a page exists.
 - `i18n-runtime.mjs`: `i18n.t` / `pick` / `locale` / `set` (placeholders, missing key, fallback, saved language).
 - `route.mjs`: `archiveRoute` set/clear/get write the state into the URL hash.
+- `analytics.mjs`: no script without an ID, none under DNT/GPC, same-origin otherwise.
+- `lang-switch.mjs`: the FR/EN button label and click.
 - `links.mjs`: local `src`/`href` resolve, anchors exist, page basics. `lib.mjs`: shared harness.
 
 ## What is tested
